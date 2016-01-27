@@ -95,7 +95,6 @@ if (wdlogin($wduser,$wdpass)=="Success")
 		$URL2="/w/api.php?action=wbsetclaimvalue&format=json";
 		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
 		invokeURL($URL2,FALSE,1,FALSE,http_build_query($postdata))
-		curl_exec($ch);
 	}
 }
 ?>
