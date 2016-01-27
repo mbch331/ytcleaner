@@ -57,7 +57,7 @@ function wdlogin(&$wduser,&$wdpass)
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	var_dump($login1->xpath("login/[@result]"));
+	var_dump($login1->xpath("/api/login/[@result]"));
 	/* if($login1->xpath("login/[@result]='NeedToken'"))
 	{
 		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>$login1->xpath("login/[@token]") );
