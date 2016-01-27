@@ -87,23 +87,15 @@ if (wdlogin($wduser,$wdpass)=="Success")
 		$replace="Q$1\$";
 		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 		$tokenURL="https://www.wikidata.org/w/api.php?action=query&meta=tokens&format=json";
-		curl_setopt($ch, CURLOPT_URL, $tokenURL);
-		curl_setopt($ch, CURLOPT_HEADER, false);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-		$jsontext=curl_exec($ch);
-		curl_close($ch);
+		$jsontext=invokeURL($tokenURL,TRUE);
 		$tokenarray=json_decode($jsontext,true);
 		$token=$tokenarray['query']['tokens']['csrftoken'];
 		echo "\r\ntoken:";
 		var_dump($token);
 		$URL2="/w/api.php?action=wbsetclaimvalue&format=json";
 		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
-		$ch=curl_init();
-		curl_setopt($ch, CURLOPT_URL, $URL2);
-		curl_setopt($ch, CURLOPT_HEADER, false);
-		curl_setopt($ch, CURLOPT_POST, 1);
-		curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postdata));
-		//curl_exec($ch);
+		invokeURL($URL2,FALSE,1,FALSE,http_build_query($postdata))
+		curl_exec($ch);
 	}
 }
 ?>
