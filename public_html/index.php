@@ -3,7 +3,7 @@ include_once('errorhandle.php');
 setlocale(LC_ALL,'nl_NL'); 
 date_default_timezone_set('Europe/Amsterdam');
 require_once('../include/accountdata.inc');
-function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata)
+function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata="")
 {
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $url);
@@ -57,7 +57,10 @@ function wdlogin(&$wduser,&$wdpass)
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	var_dump($login1);
+	if(xpath("login/[@result]"=="NeedToken"))
+	{
+		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>xpath("login/[@token]") );
+	}
 }
 wdlogin($wduser,$wdpass);
 $jsonWikidata=checkWikidata();
@@ -67,10 +70,8 @@ for($i=0;$i<count($data);$i++)
 {
 	echo $data[$i]['YouTube']['value']."\r\n";
 	$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
-	echo "cid:";
-	var_dump($channelid);
-	echo "\r\ndiv:";
-	var_dump($data[$i]['item']['value']);
+	echo $data[$i]['item']['value'];
+	echo " => ".$channelid;
 	$pattern="/Q(\d+)-/i";
 	$replace="Q$1\$";
 	$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
