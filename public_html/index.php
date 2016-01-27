@@ -95,7 +95,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		$token=$tokenarray['query']['tokens']['csrftoken'];
 		$URL2="https://www.wikidata.org/w/api.php?action=wbsetclaimvalue&format=json";
 		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
-		if ($channelid!="")
+		if ($channelid!='""')
 		{
 			$postdata['snaktype']='value';
 			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
