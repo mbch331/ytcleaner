@@ -3,7 +3,7 @@ include_once('errorhandle.php');
 setlocale(LC_ALL,'nl_NL'); 
 date_default_timezone_set('Europe/Amsterdam');
 require_once('../include/accountdata.inc');
-function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE)
+function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata)
 {
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $url);
@@ -15,7 +15,7 @@ function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE)
         curl_setopt ($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
 	if($post==1)
 	{
-		curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
 	}
 	$jsontext=curl_exec($ch);
 	if (!$jsontext)
@@ -56,7 +56,7 @@ function wdlogin(&$wduser,&$wdpass)
 	$URL2="https://www.wikidata.org/w/api.php?action=login&format=xml";
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
-	$login1=simplexml_load_string(invokeURL($URL2,TRUE,$post,FALSE))
+	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
 	var_dump($login1);
 }
 wdlogin($wduser,$wdpass);
