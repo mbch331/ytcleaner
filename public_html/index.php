@@ -103,17 +103,17 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		else
 		{
 			$postdata['snaktype']='novalue';
-			unset($postdata['value']);
+			$postdata['snakvalue']=' ';
 			invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
 		}
 		$parseupdate=json_decode($updateresult);
+		$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 		if (isset($parseupdate->error))
 		{
-			echo "Bijwerken mislukt: ".$parseupdate->error->info."<br>\r\n";
+			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> mislukt: ".$parseupdate->error->info."<br>\r\n";
 		}
 		else
 		{	
-			$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> is gelukt.<br>\r\n";
 		}
 		
