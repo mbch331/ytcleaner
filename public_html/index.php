@@ -3,15 +3,38 @@ include_once('errorhandle.php');
 setlocale(LC_ALL,'nl_NL'); 
 date_default_timezone_set('Europe/Amsterdam');
 require_once('../include/accountdata.inc');
-function checkYouTube($userid,&$key)
+function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE)
 {
-	$url="https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=$userid&fields=items%2Fid&key=$key";
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $url);
 	curl_setopt($ch, CURLOPT_HEADER, 0);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+	curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
+	curl_setopt($ch, CURLOPT_POST, $post);
+	curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.9) Gecko/20071025 Mbch/2.0.0.9');
+        curl_setopt ($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
+        curl_setopt ($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
+	if($post==1)
+	{
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+	}
 	$jsontext=curl_exec($ch);
-	curl_close($ch);
+	if (!$jsontext)
+	{
+		trigger_error(curl_error($ch));
+	}
+	else
+	{
+		return $jsontext;
+	}
+	if ($close)
+	{
+		curl_close($ch);
+	}
+}
+function checkYouTube($userid,&$key)
+{
+	$url="https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=$userid&fields=items%2Fid&key=$key";
+	$jsontext=invokeURL($url);
 	$jsondata=(json_decode($jsontext,true));
 	if (isset($jsondata['items'][0]['id']))
 	{
@@ -26,30 +49,15 @@ function checkYouTube($userid,&$key)
 function checkWikidata()
 {
 	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2F%3E%0D%0APREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0D%0A%0D%0ASELECT+%3Fitem+%3FYouTube+%3FYouTubeEntity+WHERE+%7B%0D%0A%09%3Fitem+wdt%3AP2397+%3FYouTube+.%0D%0A++++%3Fitem+p%3AP2397+%3FYouTubeEntity+.%0D%0A++++filter(SUBSTR(str(%3FYouTube)%2C1%2C2)!%3D%22UC%22)%0D%0A+++++++++++%7D&format=json";
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $url);
-	curl_setopt($ch, CURLOPT_HEADER, 0);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-	$jsontext=curl_exec($ch);
-	curl_close($ch);
-	return $jsontext;
+	return invokeURL($url);
 }
 function wdlogin(&$wduser,&$wdpass)
 {
-	$URL2="https://www.wikidata.org/w/index.php?title=Special:UserLogin&amp;action=submitlogin&amp;type=login";
-	$postdata=array("wpName" => $wduser,"wdPassword" => $wdpass, "wpRemember"=>"false", "wpLoginAttempt"=>"Log in","wpLoginToken"=>"cc71486beb864c825b59934a8011a78d","wpForceHttps"=>1,"wpFromhttp");
-	$ch=curl_init();
-	curl_setopt($ch, CURLOPT_URL, $URL2);
-	curl_setopt($ch, CURLOPT_HEADER, false);
-	curl_setopt($ch, CURLOPT_POST, 1);
+	$URL2="https://www.wikidata.org/w/api.php?action=login&format=xml";
+	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
-	curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
-	$result=curl_exec($ch);
-	if(!$result)
-	{
-		trigger_error(curl_error($ch));
-	}
-	curl_close($ch);
+	$login1=simplexml_load_string(invokeURL($URL2,TRUE,$post,FALSE))
+	var_dump($login1);
 }
 wdlogin($wduser,$wdpass);
 $jsonWikidata=checkWikidata();
