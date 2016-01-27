@@ -2,7 +2,7 @@
 include_once('errorhandle.php');
 setlocale(LC_ALL,'nl_NL'); 
 date_default_timezone_set('Europe/Amsterdam');
-require_once('accountdata.inc');
+require_once('../include/accountdata.inc');
 function checkYouTube($userid,&$key)
 {
 	$url="https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=$userid&fields=items%2Fid&key=$key";
