@@ -20,6 +20,11 @@ function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata="")
 	$jsontext=curl_exec($ch);
 	if (!$jsontext)
 	{
+		if(curl_errno($ch)==3)
+		{
+			trigger_error(curl_error($ch).": $url");
+
+		}
 		trigger_error(curl_error($ch));
 	}
 	else
@@ -34,8 +39,8 @@ function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata="")
 function checkYouTube($userid,&$key)
 {
 	$url="https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=$userid&fields=items%2Fid&key=$key";
-	$jsontext=invokeURL($url);
-	$jsondata=(json_decode($jsontext,true));
+	$jsonres=invokeURL($url,TRUE);
+	$jsondata=(json_decode($jsonres,true));
 	if (isset($jsondata['items'][0]['id']))
 	{
 		$returntext=$jsondata['items'][0]['id'];
@@ -49,7 +54,8 @@ function checkYouTube($userid,&$key)
 function checkWikidata()
 {
 	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2F%3E%0D%0APREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0D%0A%0D%0ASELECT+%3Fitem+%3FYouTube+%3FYouTubeEntity+WHERE+%7B%0D%0A%09%3Fitem+wdt%3AP2397+%3FYouTube+.%0D%0A++++%3Fitem+p%3AP2397+%3FYouTubeEntity+.%0D%0A++++filter(SUBSTR(str(%3FYouTube)%2C1%2C2)!%3D%22UC%22)%0D%0A+++++++++++%7D&format=json";
-	return invokeURL($url);
+	$wdresult=invokeURL($url,TRUE);
+	return $wdresult;
 }
 function wdlogin(&$wduser,&$wdpass)
 {
@@ -59,7 +65,6 @@ function wdlogin(&$wduser,&$wdpass)
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
 	$expr="/api/login[@result='NeedToken']";
 	$login2=$login1->xpath($expr)[0]->attributes()->token;
-	var_dump($login2);
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>(string) $login2 );
 	$post=http_build_query($postdata);
 	$login=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
@@ -72,29 +77,50 @@ function wdlogin(&$wduser,&$wdpass)
 		trigger_error((string) $login->xpath("/api/login[@result]")[0]->attributes()->result);
 	}
 }
-if (wdlogin($wduser,$wdpass)=="Success")
+if (wdlogin($wduser,$wdpass)=="Succes")
 {
 	$jsonWikidata=checkWikidata();
 	$dataWikidata=json_decode($jsonWikidata,true);
 	$data=$dataWikidata['results']['bindings'];
 	for($i=0;$i<count($data);$i++)
 	{
-		echo $data[$i]['YouTube']['value']."\r\n";
 		$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
-		echo $data[$i]['item']['value'];
-		echo " => ".$channelid;
+		$channelid='"'.$channelid.'"';
 		$pattern="/Q(\d+)-/i";
 		$replace="Q$1\$";
 		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 		$tokenURL="https://www.wikidata.org/w/api.php?action=query&meta=tokens&format=json";
-		$jsontext=invokeURL($tokenURL,TRUE);
-		$tokenarray=json_decode($jsontext,true);
+		$jsonresult=invokeURL($tokenURL,TRUE);
+		$tokenarray=json_decode($jsonresult,true);
 		$token=$tokenarray['query']['tokens']['csrftoken'];
-		echo "\r\ntoken:";
-		var_dump($token);
-		$URL2="/w/api.php?action=wbsetclaimvalue&format=json";
+		$URL2="https://www.wikidata.org/w/api.php?action=wbsetclaimvalue&format=json";
 		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
-		invokeURL($URL2,FALSE,1,FALSE,http_build_query($postdata))
+		if ($channelid!="")
+		{
+			$postdata['snaktype']='value';
+			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
+		}
+		else
+		{
+			$postdata['snaktype']='novalue';
+			unset($postdata['value']);
+			invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
+		}
+		$parseupdate=json_decode($updateresult);
+		if (isset($parseupdate->error))
+		{
+			echo "Bijwerken mislukt: ".$parseupdate->error->info."<br>\r\n";
+		}
+		else
+		{	
+			$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
+			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> is gelukt.<br>\r\n";
+		}
+		
 	}
+}
+else
+{
+	trigger_error("Login mislukt");
 }
 ?>
