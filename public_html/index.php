@@ -57,43 +57,53 @@ function wdlogin(&$wduser,&$wdpass)
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	var_dump($login1->xpath("/api/login/[@result]"));
-	/* if($login1->xpath("login/[@result]='NeedToken'"))
+	$expr="/api/login[@result='NeedToken']";
+	$login2=$login1->xpath($expr)[0]->attributes()->token;
+	var_dump($login2);
+	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>(string) $login2 );
+	$post=http_build_query($postdata);
+	$login=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
+	if((string) $login->xpath("/api/login[@result]")[0]->attributes()->result=="Success")
 	{
-		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>$login1->xpath("login/[@token]") );
-	} */
+		return "Succes";
+	}
+	else
+	{
+		trigger_error((string) $login->xpath("/api/login[@result]")[0]->attributes()->result);
+	}
 }
-wdlogin($wduser,$wdpass);
-$jsonWikidata=checkWikidata();
-$dataWikidata=json_decode($jsonWikidata,true);
-$data=$dataWikidata['results']['bindings'];
-for($i=0;$i<count($data);$i++)
+if (wdlogin($wduser,$wdpass)=="Success")
 {
-	echo $data[$i]['YouTube']['value']."\r\n";
-	$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
-	echo $data[$i]['item']['value'];
-	echo " => ".$channelid;
-	$pattern="/Q(\d+)-/i";
-	$replace="Q$1\$";
-	$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
-	$tokenURL="https://www.wikidata.org/w/api.php?action=query&meta=tokens&format=json";
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $tokenURL);
-	curl_setopt($ch, CURLOPT_HEADER, false);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-	$jsontext=curl_exec($ch);
-	curl_close($ch);
-	$tokenarray=json_decode($jsontext,true);
-	$token=$tokenarray['query']['tokens']['csrftoken'];
-	echo "\r\ntoken:";
-	var_dump($token);
-	$URL2="/w/api.php?action=wbsetclaimvalue&format=json";
-	$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
-	$ch=curl_init();
-	curl_setopt($ch, CURLOPT_URL, $URL2);
-	curl_setopt($ch, CURLOPT_HEADER, false);
-	curl_setopt($ch, CURLOPT_POST, 1);
-	curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postdata));
-	//curl_exec($ch);
+	$jsonWikidata=checkWikidata();
+	$dataWikidata=json_decode($jsonWikidata,true);
+	$data=$dataWikidata['results']['bindings'];
+	for($i=0;$i<count($data);$i++)
+	{
+		echo $data[$i]['YouTube']['value']."\r\n";
+		$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
+		echo $data[$i]['item']['value'];
+		echo " => ".$channelid;
+		$pattern="/Q(\d+)-/i";
+		$replace="Q$1\$";
+		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
+		$tokenURL="https://www.wikidata.org/w/api.php?action=query&meta=tokens&format=json";
+		curl_setopt($ch, CURLOPT_URL, $tokenURL);
+		curl_setopt($ch, CURLOPT_HEADER, false);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+		$jsontext=curl_exec($ch);
+		curl_close($ch);
+		$tokenarray=json_decode($jsontext,true);
+		$token=$tokenarray['query']['tokens']['csrftoken'];
+		echo "\r\ntoken:";
+		var_dump($token);
+		$URL2="/w/api.php?action=wbsetclaimvalue&format=json";
+		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
+		$ch=curl_init();
+		curl_setopt($ch, CURLOPT_URL, $URL2);
+		curl_setopt($ch, CURLOPT_HEADER, false);
+		curl_setopt($ch, CURLOPT_POST, 1);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postdata));
+		//curl_exec($ch);
+	}
 }
 ?>
