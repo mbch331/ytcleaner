@@ -57,10 +57,11 @@ function wdlogin(&$wduser,&$wdpass)
 	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
 	$post=http_build_query($postdata);
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	if($login1->xpath("login/[@result]")=="NeedToken")
+	var_dump($login1->xpath("login/[@result]"));
+	/* if($login1->xpath("login/[@result]='NeedToken'"))
 	{
 		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>$login1->xpath("login/[@token]") );
-	}
+	} */
 }
 wdlogin($wduser,$wdpass);
 $jsonWikidata=checkWikidata();
