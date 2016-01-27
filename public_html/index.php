@@ -59,7 +59,7 @@ function wdlogin(&$wduser,&$wdpass)
 	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
 	if($login1->xpath("login/[@result]")=="NeedToken")
 	{
-		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>xpath("login/[@token]") );
+		$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>$login1->xpath("login/[@token]") );
 	}
 }
 wdlogin($wduser,$wdpass);
