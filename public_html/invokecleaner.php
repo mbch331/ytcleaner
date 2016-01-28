@@ -1,7 +1,5 @@
 <?php
-include_once('errorhandle.php');
-setlocale(LC_ALL,'nl_NL'); 
-date_default_timezone_set('Europe/Amsterdam');
+require_once('header.inc');
 require_once('../include/accountdata.inc');
 function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata="")
 {
