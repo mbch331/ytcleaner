@@ -92,6 +92,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	$jsonWikidata=checkWikidata();
 	$dataWikidata=json_decode($jsonWikidata,true);
 	$data=$dataWikidata['results']['bindings'];
+	if(count($data)==0) { echo "Geen resultaten"; }
 	for($i=0;$i<count($data);$i++)
 	{
 		$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
