@@ -116,6 +116,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 			$postdata['snaktype']='novalue';
 			$postdata['snakvalue']=' ';
 			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
+			$channelid="novalue"; //Change value for logging
 		}
 		$parseupdate=json_decode($updateresult);
 		$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
