@@ -123,12 +123,12 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		if (isset($parseupdate->error))
 		{
 			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> mislukt: ".$parseupdate->error->info."<br>\r\n";
-			logytc("$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tmislukt:".$parseupdate->error->code."\r\n");
+			logytc(date("Y-m-d H:m T"."\t$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tmislukt:".$parseupdate->error->code."\r\n");
 		}
 		else
 		{	
 			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> is gelukt.<br>\r\n";
-			logytc("$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tgeslaagd\r\n");
+			logytc(date("Y-m-d H:m T"."\t."$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tgeslaagd\r\n");
 		}
 		
 	}
