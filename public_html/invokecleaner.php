@@ -128,7 +128,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		else
 		{	
 			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> is gelukt.<br>\r\n";
-			logytc(date("Y-m-d H:m T")."\t."$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tgeslaagd\r\n");
+			logytc(date("Y-m-d H:m T")."\t$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tgeslaagd\r\n");
 		}
 		
 	}
