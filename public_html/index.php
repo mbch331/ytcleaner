@@ -14,6 +14,7 @@ require_once('header.inc');
 <ul>
 <li><a href="invokecleaner.php" rel="nofollow">The tool itself</a></li>
 <li><a href="https://github.com/mbch331/YTCleaner" rel="source code" target="_blank">The source code</a></li>
+<li><a href="ytcleaner.tsv" rel="nofollow">Logfile</a></li>
 </ul>
 <small>Source code available under GNU GPL 3</small>
 </body>
