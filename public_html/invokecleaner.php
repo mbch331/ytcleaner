@@ -95,8 +95,10 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	if(count($data)==0) { echo "Geen resultaten"; }
 	for($i=0;$i<count($data);$i++)
 	{
-		$channelid=checkYouTube($data[$i]['YouTube']['value'],$key);
-		$channelid='"'.$channelid.'"';
+                $ytvalue=$data[$i]['YouTube']['value'];
+                $ytvalue=preg_replace("https\:\/\/www\.youtube\.com\/(channel\/|user\/){0,1}/i",'',$ytvalue);
+                $channelid=checkYouTube($ytvalue,$key);
+                $channelid='"'.$channelid.'"';
 		$pattern="/Q(\d+)-/i";
 		$replace="Q$1\$";
 		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
