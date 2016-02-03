@@ -97,8 +97,15 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	{
                 $ytvalue=$data[$i]['YouTube']['value'];
                 $ytvalue=preg_replace("https\:\/\/www\.youtube\.com\/(channel\/|user\/){0,1}i",'',$ytvalue);
-                $channelid=checkYouTube($ytvalue,$key);
-                $channelid='"'.$channelid.'"';
+                if((strlen($ytvalue==24))&&(substr($ytvalue,0,2)=='UC')) //Valid Channel id
+                {
+                	$channelid='"'.$ytvalue.'"';
+                }
+                else
+                {
+                	$channelid=checkYouTube($ytvalue,$key);
+                	$channelid='"'.$channelid.'"';
+               	}
 		$pattern="/Q(\d+)-/i";
 		$replace="Q$1\$";
 		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
