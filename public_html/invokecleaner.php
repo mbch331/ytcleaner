@@ -96,7 +96,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	for($i=0;$i<count($data);$i++)
 	{
                 $ytvalue=$data[$i]['YouTube']['value'];
-                $ytvalue=preg_replace("https\:\/\/www\.youtube\.com\/(channel\/|user\/){0,1}/i",'',$ytvalue);
+                $ytvalue=preg_replace("https\:\/\/www\.youtube\.com\/(channel\/|user\/){0,1}i",'',$ytvalue);
                 $channelid=checkYouTube($ytvalue,$key);
                 $channelid='"'.$channelid.'"';
 		$pattern="/Q(\d+)-/i";
