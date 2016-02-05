@@ -13,8 +13,8 @@ require_once('header.inc');
 <p>This tool checks Wikidata SPARQL for items with incorrect values for <a href="https://www.wikidata.org/wiki/Property:P2397" rel="Property definition" target="_blank">P2397</a>, then checks the Google YouTube API for the correct values and if found updates them accordingly and if not found sets the value to "novalue".</p>
 <ul>
 <li><a href="invokecleaner.php" rel="nofollow">The tool itself</a></li>
-<li><a href="https://github.com/mbch331/YTCleaner" rel="source code" target="_blank">The source code</a></li>
-<li><a href="ytcleaner.tsv" rel="nofollow">Logfile</a></li>
+<li><a href="https://github.com/mbch331/YTCleaner/public_html" rel="source code" target="_blank">The source code</a></li>
+<li><a href="logfile.php" rel="nofollow">Logfile</a></li>
 </ul>
 <small>Source code available under GNU GPL 3</small>
 </body>
