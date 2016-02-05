@@ -18,7 +18,10 @@ if (file_exists($logfile))
 	try
 	{
 		$file=fopen($logfile,'rb');
-		$logcontents=fgetcsv($file,$delimiter="\t");
+		while(!feof($file))
+		{
+			$logcontents[]=fgetcsv($file,$delimiter="\t");
+		}
 		var_dump($logcontents);
 	}
 	catch (Exception $e)
