@@ -20,10 +20,18 @@ if (file_exists($logfile))
 		$file=fopen($logfile,'rb');
 		while(!feof($file))
 		{
-			$logcontents[]=fgetcsv($file,$delimiter="\t");
+			$logcontents[]=fgetcsv($file,0,$delimiter="\t");
+			
 		}
 		array_pop($logcontents);
-		var_dump($logcontents);
+		echo ('<table><thead><th>Datum</th><th>Item</th><th>Found value</th><th>Corrected value</th><th>Correction accepted?</th></thead>');
+		for($i=1,$i++,count($logcontents)-1) //We don't need the first line
+		{
+			$date=new DateTime::createFromFormat('Y-m-d H:i T',$logcontents[$i][0]);
+			$date=$date->format("d-m-Y H:i T");
+			echo('<tr><td>'.$date.'</td><td><a href="'.$logcontents[$i][1].'">'.$logcontents[$i][1].'</a></td><td>'.htmlentities($logcontents[$i][2]).'</td><td>'.htmlentities($logcontents[$i][3]).'</td><td>'.htmlentities($logcontents[$i][4]).'</td></tr>'."\r\n");
+		}
+		echo ('</table>')
 	}
 	catch (Exception $e)
 	{
