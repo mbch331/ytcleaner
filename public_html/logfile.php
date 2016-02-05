@@ -18,7 +18,7 @@ if (file_exists($logfile))
 	try
 	{
 		$file=fopen($logfile,'rb');
-		$logcontents=fread($logfile,filesize($logfile));
+		$logcontents=fread($file,filesize($logfile));
 		var_dump($logcontents);
 	}
 	catch (Exception $e)
