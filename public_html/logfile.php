@@ -8,6 +8,18 @@ require_once('header.inc');
 <meta name="robots" content="noindex,nofollow">
 <title>YouTube Channel ID cleaner for Wikidata - The logfile</title>
 <meta name="description" content="Simple PHP script that uses Wikidata SPARQL to find incorrect values for Wikidata property P2397 and checkes the Google YouTube API to check for the correct values and accordingly updates Wikidata using the Wikidata API. The logfile from those actions.">
+<style>
+table {
+    border-collapse: collapse; width: 100%;
+}
+
+table, th, td {
+    border: 1px solid black; padding: 5px;
+}
+th {
+    background-color: silver; padding: 10px;
+}
+</style>
 </head>
 <body>
 <h1>YouTube Channel ID cleaner for Wikidata - The logfile</h1>
@@ -24,8 +36,9 @@ if (file_exists($logfile))
 			
 		}
 		array_pop($logcontents);
+		reset($logcontents);
 		echo ('<table><thead><th>Datum</th><th>Item</th><th>Found value</th><th>Corrected value</th><th>Correction accepted?</th></thead>');
-		for($i=1;$i++;count($logcontents)-1) //We don't need the first line
+		for($i=1;$i<count($logcontents);$i++) //We don't need the first line
 		{
 			$date=DateTime::createFromFormat('Y-m-d H:i T',$logcontents[$i][0]);
 			$date=$date->format("d-m-Y H:i T");
@@ -43,5 +56,6 @@ else
 	echo("<p>Er is geen logfile aangetroffen.</p>\r\n<p>Keer <a href=\"index.php\">terug</a> naar de hoofdpagina.</p>");
 }
 ?>
+<p>Keer <a href="index.php">terug</a> naar de hoofdpagina.</p>
 </body>
 </html>
