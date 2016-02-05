@@ -18,7 +18,7 @@ if (file_exists($logfile))
 	try
 	{
 		$file=fopen($logfile,'rb');
-		$logcontents=fread($file,filesize($logfile));
+		$logcontents=fgetcsv($file,$delimiter="\t");
 		var_dump($logcontents);
 	}
 	catch (Exception $e)
