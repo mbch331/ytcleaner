@@ -30,5 +30,6 @@ else
 {
 	echo("<p>Er is geen logfile aangetroffen.</p>\r\n<p>Keer <a href=\"index.php\">terug</a> naar de hoofdpagina.</p>");
 }
+?>
 </body>
 </html>
