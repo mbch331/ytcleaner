@@ -1,6 +1,17 @@
 <?php
 require_once('header.inc');
 require_once('../include/accountdata.inc');
+?>
+<!doctype HTML>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>YouTube Channel ID cleaner for Wikidata - Scriptresults</title>
+<meta name="description" content="Simple PHP script that uses Wikidata SPARQL to find incorrect values for Wikidata property P2397 and checkes the Google YouTube API to check for the correct values and accordingly updates Wikidata using the Wikidata API">
+</head>
+<body>
+<h1>YouTube Channel ID cleaner for Wikidata - The results</h1>
+<p><?php
 function logytc($text)
 {
 	try 
@@ -146,4 +157,7 @@ else
 {
 	trigger_error("Login mislukt");
 }
-?>
+?></p>
+<p><a href="index.php" rel="root">Return to the main page</a></p>
+</body>
+</html>
