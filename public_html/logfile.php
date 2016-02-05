@@ -22,6 +22,7 @@ if (file_exists($logfile))
 		{
 			$logcontents[]=fgetcsv($file,$delimiter="\t");
 		}
+		array_pop($logcontents);
 		var_dump($logcontents);
 	}
 	catch (Exception $e)
