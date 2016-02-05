@@ -31,7 +31,7 @@ if (file_exists($logfile))
 			$date=$date->format("d-m-Y H:i T");
 			echo('<tr><td>'.$date.'</td><td><a href="'.$logcontents[$i][1].'">'.$logcontents[$i][1].'</a></td><td>'.htmlentities($logcontents[$i][2]).'</td><td>'.htmlentities($logcontents[$i][3]).'</td><td>'.htmlentities($logcontents[$i][4]).'</td></tr>'."\r\n");
 		}
-		echo ('</table>')
+		echo ('</table>');
 	}
 	catch (Exception $e)
 	{
