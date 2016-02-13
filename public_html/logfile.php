@@ -48,14 +48,14 @@ if (file_exists($logfile))
 	}
 	catch (Exception $e)
 	{
-		trigger_error('Probleem met logfile: '.$e->getMessage());
+		trigger_error('Problem with logfile: '.$e->getMessage());
 	}
 }
 else
 {
-	echo("<p>Er is geen logfile aangetroffen.</p>\r\n<p>Keer <a href=\"index.php\">terug</a> naar de hoofdpagina.</p>");
+	echo("<p>No logfile found.</p>\r\n<p><a href="index.php" rel="root">Return to the main page</a></p>");
 }
 ?>
-<p>Keer <a href="index.php">terug</a> naar de hoofdpagina.</p>
+<p><a href="index.php" rel="root">Return to the main page</a></p>
 </body>
 </html>
