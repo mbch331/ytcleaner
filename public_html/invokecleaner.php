@@ -142,12 +142,12 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 		if (isset($parseupdate->error))
 		{
-			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> mislukt: ".$parseupdate->error->info."<br>\r\n";
+			echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> failed: ".$parseupdate->error->info."<br>\r\n";
 			logytc(date("Y-m-d H:i T")."\t$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tFailed:".$parseupdate->error->code."\r\n");
 		}
 		else
 		{	
-			echo "Bijwerken <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> is gelukt.<br>\r\n";
+			echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 			logytc(date("Y-m-d H:i T")."\t$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tSucceeded\r\n");
 		}
 		
@@ -155,7 +155,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 }
 else
 {
-	trigger_error("Login mislukt");
+	trigger_error("Login failed");
 }
 ?></p>
 <p><a href="index.php" rel="root">Return to the main page</a></p>
