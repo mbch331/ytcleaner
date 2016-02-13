@@ -42,7 +42,7 @@ if (file_exists($logfile))
 		{
 			$date=DateTime::createFromFormat('Y-m-d H:i T',$logcontents[$i][0]);
 			$date=$date->format("d-m-Y H:i T");
-			echo('<tr><td>'.$date.'</td><td><a href="'.$logcontents[$i][1].'">'.$logcontents[$i][1].'</a></td><td>'.htmlentities($logcontents[$i][2]).'</td><td>'.htmlentities($logcontents[$i][3]).'</td><td>'.htmlentities($logcontents[$i][4]).'</td></tr>'."\r\n");
+			echo('<tr><td>'.$date.'</td><td><a href="https://www.wikidata.org/wiki/'.$logcontents[$i][1].'">'.$logcontents[$i][1].'</a></td><td>'.htmlentities($logcontents[$i][2]).'</td><td>'.htmlentities($logcontents[$i][3]).'</td><td>'.htmlentities($logcontents[$i][4]).'</td></tr>'."\r\n");
 		}
 		echo ('</table>');
 	}
@@ -53,7 +53,7 @@ if (file_exists($logfile))
 }
 else
 {
-	echo("<p>No logfile found.</p>\r\n<p><a href="index.php" rel="root">Return to the main page</a></p>");
+	echo("<p>No logfile found.</p>\r\n<p><a href=\"index.php\" rel=\"root\">Return to the main page</a></p>");
 }
 ?>
 <p><a href="index.php" rel="root">Return to the main page</a></p>
