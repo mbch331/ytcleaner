@@ -37,7 +37,7 @@ if (file_exists($logfile))
 		}
 		array_pop($logcontents);
 		reset($logcontents);
-		echo ('<table><thead><th>Datum</th><th>Item</th><th>Found value</th><th>Corrected value</th><th>Correction accepted?</th></thead>');
+		echo ('<table><thead><th>Date</th><th>Item</th><th>Found value</th><th>Corrected value</th><th>Correction accepted?</th></thead>');
 		for($i=1;$i<count($logcontents);$i++) //We don't need the first line
 		{
 			$date=DateTime::createFromFormat('Y-m-d H:i T',$logcontents[$i][0]);
