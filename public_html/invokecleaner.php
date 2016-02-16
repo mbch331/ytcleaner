@@ -74,7 +74,7 @@ function checkYouTube($userid,&$key)
 }
 function checkWikidata()
 {
-	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=PREFIX+p%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2F%3E%0D%0APREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0D%0A%0D%0ASELECT+%3Fitem+%3FYouTube+%3FYouTubeEntity+WHERE+%7B%0D%0A%09%3Fitem+wdt%3AP2397+%3FYouTube+.%0D%0A++++%3Fitem+p%3AP2397+%3FYouTubeEntity+.%0D%0A++++filter(SUBSTR(str(%3FYouTube)%2C1%2C2)!%3D%22UC%22)%0D%0A+++++++++++%7D&format=json";
+	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=PREFIX+ps%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fstatement%2F%3E%0D%0APREFIX+p%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2F%3E%0D%0APREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0D%0A%0D%0ASELECT+%3Fitem+%3FYouTube+%3FYouTubeEntity+WHERE+%7B%0D%0A%09%3Fitem+p%3AP2397+%3FYouTubeEntity+.%0D%0A++++++++++%3FYouTubeEntity+ps%3AP2397+%3FYouTube+.%0D%0A+++++filter(SUBSTR(str(%3FYouTube)%2C1%2C2)!%3D%22UC%22)%0D%0A+++++++++++%7D&format=json";
 	$wdresult=invokeURL($url,TRUE);
 	return $wdresult;
 }
@@ -105,7 +105,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	$data=$dataWikidata['results']['bindings'];
 	if(count($data)==0) { echo "Geen resultaten"; }
 	for($i=0;$i<count($data);$i++)
-	{
+	{	
                 $ytvalue=$data[$i]['YouTube']['value'];
                 $ytvalue=preg_replace("/https\:\/\/www\.youtube\.com\/(channel\/|user\/){0,1}/i",'',$ytvalue);
                 if((strlen($ytvalue)==24)&&(substr($ytvalue,0,2)=='UC')) //Valid Channel id
