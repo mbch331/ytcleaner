@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: *.tsv
+Disallow: invokecleaner.php
+Disallow: logfile.php
+Disallow: wd.php

@@ -8,6 +8,7 @@ require_once('../include/accountdata.inc');
 <meta charset="UTF-8">
 <title>YouTube Channel ID cleaner for Wikidata - Scriptresults</title>
 <meta name="description" content="Simple PHP script that uses Wikidata SPARQL to find incorrect values for Wikidata property P2397 and checkes the Google YouTube API to check for the correct values and accordingly updates Wikidata using the Wikidata API">
+<meta name="robots" content="noindex,nofollow">
 </head>
 <body>
 <h1>YouTube Channel ID cleaner for Wikidata - The results</h1>

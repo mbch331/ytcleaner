@@ -5,6 +5,7 @@ if(!isset($_GET)||!isset($_SERVER['HTTP_REFERER']))
 }
 else
 {
+	header('X-Robots-Tag: noindex');
 	header('Location: https://www.wikidata.org/wiki/'.$_GET['wdpage']);
 }
 ?>
