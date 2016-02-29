@@ -1,6 +1,7 @@
 <?php
 require_once('header.inc');
 require_once('../include/accountdata.inc');
+if($_SERVER['HTTP_USER_AGENT']=='Weberknecht') {header('HTTP/1.1 404 Page not found'); die();}
 ?>
 <!doctype HTML>
 <html>
