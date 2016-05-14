@@ -108,18 +108,50 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	if(count($data)==0) { echo "Geen resultaten"; }
 	for($i=0;$i<count($data);$i++)
 	{	
-                $ytvalue=$data[$i]['YouTube']['value'];
-                $ytvalue=preg_replace("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/){0,1}/i",'',$ytvalue);
-		if(substr($ytvalue,-1,1)=="/"){$ytvalue=substr($ytvalue,0,-1);}
-                if((strlen($ytvalue)==24)&&(substr($ytvalue,0,2)=='UC')) //Valid Channel id
-                {
-                	$channelid='"'.$ytvalue.'"';
-                }
-                else
-                {
-                	$channelid=checkYouTube($ytvalue,$key);
-                	$channelid='"'.$channelid.'"';
-               	}
+		$ytid=$data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
+		$ytmatch=preg_match("/UC[a-zA-Z0-9_-]{22}/",$ytid,$ytchannel);
+		$linkCheck=preg_match("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/)?/i",$ytid); //Is it an URL?
+		if ($linkCheck==0)
+		{
+			//$ytid='http://www.youtube.com/'.$ytid; //Turn it into an URL
+		}
+		var_dump($linkCheck);
+		if ($ytmatch!=0) //Channel id already present in link
+		{
+			$channelid='"'.$ytchannel[0].'"';
+		}
+		else
+		{
+		        $ch = curl_init();
+		        curl_setopt($ch, CURLOPT_URL, $ytid);
+        		curl_setopt($ch, CURLOPT_HEADER, 0);
+     			curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+        		curl_setopt($ch, CURLOPT_POST, FALSE);
+        		curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.9) Gecko/20071025 Mbch/2.0.0.9');
+        		curl_setopt ($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
+        		curl_setopt ($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
+			curl_setopt($ch,CURLOPT_FAILONERROR,TRUE);
+			curl_setopt($ch,CURLOPT_FOLLOWLOCATION,TRUE);
+			$ytpage=curl_exec($ch);
+			curl_close($ch);
+			$channelid='""';
+			if($ytpage!='')
+			{
+				$doc=new DOMDocument();
+				$doc->loadHTML($ytpage,LIBXML_ERR_NONE+LIBXML_NOWARNING);
+				$metas=$doc->getElementsByTagName('meta');
+				foreach ($metas as $meta)
+				{
+					if($meta->getAttribute('itemprop')=='channelId') {
+						$channelid='"'.$meta->getAttribute('content').'"';
+					}
+				}
+			}
+			else
+			{
+				$channelid='""';
+			}
+		}
 		$pattern="/Q(\d+)-/i";
 		$replace="Q$1\$";
 		$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
@@ -129,17 +161,21 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		$token=$tokenarray['query']['tokens']['csrftoken'];
 		$URL2="https://www.wikidata.org/w/api.php?action=wbsetclaimvalue&format=json";
 		$postdata=array("claim"=>$guid,"value"=>$channelid,"summary"=>"Fixing invalid value for P2397","token"=>$token);
-		if ($channelid!='""')
+		if ($channelid!='""'&&$channelid!=$data[$i]['YouTube']['value'])
 		{
 			$postdata['snaktype']='value';
 			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
 		}
-		else
+		elseif($channelid=='""')
 		{
 			$postdata['snaktype']='novalue';
 			$postdata['snakvalue']=' ';
 			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
 			$channelid="novalue"; //Change value for logging
+		}
+		else
+		{
+			continue;	
 		}
 		$parseupdate=json_decode($updateresult);
 		$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
