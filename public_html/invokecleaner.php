@@ -134,10 +134,11 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 			$ytpage=curl_exec($ch);
 			curl_close($ch);
 			$channelid='""';
+			libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
 			if($ytpage!='')
 			{
 				$doc=new DOMDocument();
-				$doc->loadHTML($ytpage,LIBXML_ERR_NONE+LIBXML_NOWARNING);
+				$doc->loadHTML($ytpage);
 				$metas=$doc->getElementsByTagName('meta');
 				foreach ($metas as $meta)
 				{
@@ -150,6 +151,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 			{
 				$channelid='""';
 			}
+			libxml_use_internal_errors(false); //Back to normal state
 		}
 		$pattern="/Q(\d+)-/i";
 		$replace="Q$1\$";
