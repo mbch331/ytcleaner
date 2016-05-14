@@ -113,9 +113,8 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 		$linkCheck=preg_match("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/)?/i",$ytid); //Is it an URL?
 		if ($linkCheck==0)
 		{
-			//$ytid='http://www.youtube.com/'.$ytid; //Turn it into an URL
+			$ytid='http://www.youtube.com/'.$ytid; //Turn it into an URL
 		}
-		var_dump($linkCheck);
 		if ($ytmatch!=0) //Channel id already present in link
 		{
 			$channelid='"'.$ytchannel[0].'"';
