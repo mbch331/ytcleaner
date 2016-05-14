@@ -109,7 +109,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	for($i=0;$i<count($data);$i++)
 	{	
                 $ytvalue=$data[$i]['YouTube']['value'];
-                $ytvalue=preg_replace("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c/){0,1}/i",'',$ytvalue);
+                $ytvalue=preg_replace("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/){0,1}/i",'',$ytvalue);
 		if(substr($ytvalue,-1,1)=="/"){$ytvalue=substr($ytvalue,0,-1);}
                 if((strlen($ytvalue)==24)&&(substr($ytvalue,0,2)=='UC')) //Valid Channel id
                 {
