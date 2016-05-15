@@ -76,7 +76,38 @@ function checkYouTube($userid,&$key)
 }
 function checkWikidata()
 {
-	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=PREFIX+ps%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fstatement%2F%3E%0D%0APREFIX+p%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2F%3E%0D%0APREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E%0D%0A%0D%0ASELECT+%3Fitem+%3FYouTube+%3FYouTubeEntity+WHERE+%7B%0D%0A%09%3Fitem+p%3AP2397+%3FYouTubeEntity+.%0D%0A++++++++++%3FYouTubeEntity+ps%3AP2397+%3FYouTube+.%0D%0A+++++filter(SUBSTR(str(%3FYouTube)%2C1%2C2)!%3D%22UC%22)%0D%0A+++++++++++%7D&format=json";
+	$url=urlencode('SELECT ?item ?YouTube ?YouTubeEntity WHERE {
+  {
+    ?item p:P2397 ?statement0.
+    ?statement0 ps:P2397 ?value.
+    BIND("mainsnak" AS ?snak)
+    BIND(?statement0 as ?YouTubeEntity)
+  }
+  UNION
+  {
+    ?statement1 pq:P2397 ?value.
+    ?item ?p1 ?statement1.
+    ?prop1 wikibase:claim ?p1.
+    BIND("qualifier" AS ?snak)
+    BIND(?statement1 as ?YouTubeEntity)
+  }
+  UNION
+  {
+    ?ref pr:P2397 ?value.
+    ?statement2 prov:wasDerivedFrom ?ref.
+    ?item ?p2 ?statement2.
+    ?prop2 wikibase:claim ?p2.
+    BIND("reference" AS ?snak)
+    BIND(?statement2 as ?YouTubeEntity)
+  }
+  BIND(REGEX(STR(?value), "^(UC([A-Za-z0-9_\\-]){22})$") AS ?regexresult)
+  BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
+  BIND(?value as ?YouTube)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
+  FILTER(?result = "fail")
+  FILTER(?item NOT IN(wd:Q15397819, wd:Q13406268, wd:Q4115189))
+}');
+	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json";
 	$wdresult=invokeURL($url,TRUE);
 	return $wdresult;
 }
