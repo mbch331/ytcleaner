@@ -76,7 +76,7 @@ function checkYouTube($userid,&$key)
 }
 function checkWikidata()
 {
-	$url=urlencode('SELECT ?item ?YouTube ?YouTubeEntity WHERE {
+	$query=urlencode('SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
   {
     ?item p:P2397 ?statement0.
     ?statement0 ps:P2397 ?value.
@@ -100,12 +100,11 @@ function checkWikidata()
     BIND("reference" AS ?snak)
     BIND(?statement2 as ?YouTubeEntity)
   }
-  BIND(REGEX(STR(?value), "^(UC([A-Za-z0-9_\\-]){22})$") AS ?regexresult)
+  BIND(REGEX(STR(?value), "^(UC([A-Za-z0-9_-]){22})$") AS ?regexresult)
   BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
   BIND(?value as ?YouTube)
   SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
   FILTER(?result = "fail")
-  FILTER(?item NOT IN(wd:Q15397819, wd:Q13406268, wd:Q4115189))
 }');
 	$url="https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json";
 	$wdresult=invokeURL($url,TRUE);
@@ -139,6 +138,10 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 	if(count($data)==0) { echo "Geen resultaten"; }
 	for($i=0;$i<count($data);$i++)
 	{	
+		if($data[$i]['snak']['value']!='mainsnak') // Need to build handler for ref and qualifier
+		{
+			continue;
+		}
 		$ytid=$data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
 		$ytmatch=preg_match("/UC[a-zA-Z0-9_-]{22}/",$ytid,$ytchannel);
 		$linkCheck=preg_match("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/)?/i",$ytid); //Is it an URL?
@@ -205,10 +208,6 @@ if (wdlogin($wduser,$wdpass)=="Succes")
 			$updateresult=invokeURL($URL2,TRUE,1,FALSE,http_build_query($postdata));
 			$channelid="novalue"; //Change value for logging
 		}
-		else
-		{
-			continue;	
-		}
 		$parseupdate=json_decode($updateresult);
 		$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
 		if (isset($parseupdate->error))
@@ -229,6 +228,7 @@ else
 	trigger_error("Login failed");
 }
 ?></p>
+<p>Finished updating</p>
 <p><a href="index.php" rel="root">Return to the main page</a></p>
 </body>
 </html>
