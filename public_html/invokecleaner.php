@@ -33,7 +33,7 @@ function invokeURL ($url, $trans=FALSE,$post=0,$close=TRUE,$postdata="")
 	curl_setopt($ch, CURLOPT_HEADER, 0);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
 	curl_setopt($ch, CURLOPT_POST, $post);
-	curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.9) Gecko/20071025 Mbch/2.0.0.9');
+	curl_setopt($ch, CURLOPT_USERAGENT, 'Mbch/0.1');
         curl_setopt ($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
         curl_setopt ($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
 	if($post==1)
@@ -160,7 +160,7 @@ if (wdlogin($wduser,$wdpass)=="Succes")
         		curl_setopt($ch, CURLOPT_HEADER, 0);
      			curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
         		curl_setopt($ch, CURLOPT_POST, FALSE);
-        		curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.9) Gecko/20071025 Mbch/2.0.0.9');
+        		curl_setopt($ch, CURLOPT_USERAGENT, 'Mbch/0.1');
         		curl_setopt ($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
         		curl_setopt ($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
 			curl_setopt($ch,CURLOPT_FAILONERROR,TRUE);
