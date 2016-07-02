@@ -1,7 +1,8 @@
 <?php
-require_once('header.inc');
-require_once('../include/accountdata.inc');
-require_once('disallow.php');
+require_once( __DIR__ .'header.inc');
+require_once( __DIR__ .'../include/accountdata.inc');
+require_once( __DIR__ .'disallow.php');
+require_once( __DIR__ . "/vendor/autoload.php" );
 ?>
 <!doctype HTML>
 <html>
@@ -110,26 +111,24 @@ function checkWikidata()
 	$wdresult=invokeURL($url,TRUE);
 	return $wdresult;
 }
-function wdlogin(&$wduser,&$wdpass)
-{
-	$URL2="https://www.wikidata.org/w/api.php?action=login&format=xml";
-	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass );
-	$post=http_build_query($postdata);
-	$login1=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	$expr="/api/login[@result='NeedToken']";
-	$login2=$login1->xpath($expr)[0]->attributes()->token;
-	$postdata=array("lgname" => $wduser,"lgpassword" => $wdpass,"lgtoken" =>(string) $login2 );
-	$post=http_build_query($postdata);
-	$login=simplexml_load_string(invokeURL($URL2,TRUE,1,FALSE,$post));
-	if((string) $login->xpath("/api/login[@result]")[0]->attributes()->result=="Success")
-	{
-		return "Succes";
-	}
-	else
-	{
-		trigger_error((string) $login->xpath("/api/login[@result]")[0]->attributes()->result);
-	}
-}
+// Use the mediawiki api and Login
+$api = new MediawikiApi( "http://localhost/w/api.php" );
+$api->login( new ApiUser( 'username', 'password' ) );
+$dataValueClasses = array(
+    'unknown' => 'DataValues\UnknownValue',
+    'string' => 'DataValues\StringValue',
+);
+$services = new WikibaseFactory(
+    $api,
+    new DataValues\Deserializers\DataValueDeserializer( $dataValueClasses ),
+    new DataValues\Serializers\DataValueSerializer()
+);
+
+// Get 2 specific services
+$getter = $services->newRevisionGetter();
+$saver = $services->newRevisionSaver();
+var_dump($api);
+die();
 if (wdlogin($wduser,$wdpass)=="Succes")
 {
 	$jsonWikidata=checkWikidata();
