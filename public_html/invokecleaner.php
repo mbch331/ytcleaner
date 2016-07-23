@@ -144,7 +144,8 @@ if(count($data)==0) { echo "Geen resultaten"; }
 for($i=0;$i<count($data);$i++)
 {	
 	$id=str_replace('http://www.wikidata.org/entity/','',$data[$i]['item']['value']);
-	if($data[$i]['snak']['value']!='mainsnak') // Need to build handler for ref and qualifier
+	$snaktype=$data[$i]['snak']['value'];
+	if($snaktype!='mainsnak'&&$snaktype!='reference') // Need to build handler for ref and qualifier
 	{
 		continue;
 	}
@@ -196,6 +197,7 @@ for($i=0;$i<count($data);$i++)
 	$pattern="/Q(\d+)-/i";
 	$replace="Q$1\$";
 	$guid=preg_replace($pattern,$replace,str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
+	if ($snaktype=='mainsnak') {
 	if ($channelid!=''&&$channelid!=$data[$i]['YouTube']['value'])
 	{
 		$editinfo=new Mediawiki\DataModel\EditInfo($summary='Fixing invalid value for [[Property:P2397|P2397]]' );
@@ -222,8 +224,52 @@ for($i=0;$i<count($data);$i++)
 		$channelid='novalue';
 	}
 	$qid=preg_replace("/\-([a-zA-Z0-9-])+/i","",str_replace('http://www.wikidata.org/entity/statement/','',$data[$i]['YouTubeEntity']['value']));
+	}
+	elseif ($snaktype=='reference') {
+		if ($channelid!=''&&$channelid!=$data[$i]['YouTube']['value'])
+	        {	
+			if($id!='Q4115189') {var_dump($id); continue;}
+			try {
+			$editinfo=new Mediawiki\DataModel\EditInfo($summary='Fixing invalid value for [[Property:P2397|P2397]]' );
+	                $revision=$services->newRevisionGetter()->getFromId($id);
+	                $item = $revision->getContent()->getData();
+			$statement = $item->getStatements()->getFirstStatementWithGuid($guid);
+			$referenceList = $statement->getReferences();
+			var_dump($statement);
+			var_dump($referenceList->isEmpty());
+			$oldReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
+			\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397),
+			new \DataValues\StringValue($data[$i]['YouTube']['value']))));
+			$oldReferenceHash=$oldReference->getHash();
+			$newReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
+                        \Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397),
+                        new \DataValues\StringValue($channelid))));
+			$newReferenceHash=$newReference->getHash();
+			$services->ReferenceSetter->set($newReference,$guid,$oldReference,$editinfo);
+			$services->newRevisionSaver()->save( $revision,$editinfo);
+			}
+			catch (Mediawiki\Api\UsageException $e)
+			{
+				var_dump($e);
+				echo 'Problems Mr. Remko';
+			}
+			//$reference=$referenceList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
+			//var_dump($reference);
+			continue;
+			//$statement=$statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
+			//$mainStatement=$statement->getFirstStatementWithGuid($guid);
+			//if (!empty($mainStatement)) {
+			//	var_dump($mainStatement);
+			//}
+			//else {
+			//	var_dump($item);
+			//}
+		}
+	}
+	if($snaktype=='mainsnak') { //Temporary while trying to add reference handling
 	echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 	logytc(date("Y-m-d H:i T")."\t$qid\t".$data[$i]['YouTube']['value']."\t$channelid\tSucceeded\r\n");
+	}
 }
 ?></p>
 <p>Finished updating</p>
