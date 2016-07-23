@@ -202,6 +202,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			try {
 			    $editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]');
 			    $revision = $services->newRevisionGetter()->getFromId($id);
+			    var_dump($revision);
 			    $item = $revision->getContent()->getData();
 			    $statement = $item->getStatements()->getFirstStatementWithGuid($guid);
 			    $referenceList = $statement->getReferences();
@@ -216,7 +217,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
-			    trigger_error($e->message);
+			    trigger_error($e->getMessage());
 			    echo 'Problems Mr. Remko';
 			}
 		    }
