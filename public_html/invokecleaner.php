@@ -215,6 +215,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $newReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
 					\Wikibase\DataModel\Entity  \PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid))));
 			    $newReferenceHash = $newReference->getHash();
+			    var_dump($newReference);
 			    $services->newReferenceSetter()->set($newReference, $guid, $oldReferenceHash, $editinfo);
 			    //$services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
