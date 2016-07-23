@@ -217,7 +217,8 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
-			    trigger_error($e->getMessage());
+			    //trigger_error($e->getMessage());
+			    die($e->getMessage());
 			    echo 'Problems Mr. Remko';
 			}
 		    }
