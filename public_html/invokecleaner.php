@@ -210,12 +210,11 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    var_dump($statement);
 			    var_dump($referenceList->isEmpty());
 			    $oldReferenceHash=  str_replace('http://www.wikidata.org/reference/','',$data[$i]['Hash']['value']);
-			    var_dump($oldReferenceHash);
 			    $newReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
 					\Wikibase\DataModel\Entity  \PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid))));
 			    $newReferenceHash = $newReference->getHash();
-			    //$services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
-			    //$services->newRevisionSaver()->save($revision, $editinfo);
+			    $services->newReferenceSetter()->set($newReference, $guid, $oldReferenceHash, $editinfo);
+			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
 			    //trigger_error($e->getMessage());
 			    die($e->getMessage());
