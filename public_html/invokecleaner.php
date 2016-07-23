@@ -209,7 +209,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $referenceList = $statement->getReferences();
 			    var_dump($statement);
 			    var_dump($referenceList->isEmpty());
-			    $oldReferenceHash=$data[$i]['Hash']['value'];
+			    $oldReferenceHash=  str_replace($data[$i]['Hash']['value'], '', 'http://www.wikidata.org/reference/');
 			    var_dump($oldReferenceHash);
 			    $newReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
 					\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid))));
