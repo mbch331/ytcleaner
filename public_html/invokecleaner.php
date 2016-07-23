@@ -70,7 +70,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 	    }
 
 	    function checkWikidata() {
-		$query = urlencode('SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
+		$query = urlencode('SELECT ?item ?YouTube ?YouTubeEntity ?snak ?Hash WHERE {
   {
     ?item p:P2397 ?statement0.
     ?statement0 ps:P2397 ?value.
@@ -93,6 +93,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
     ?prop2 wikibase:claim ?p2.
     BIND("reference" AS ?snak)
     BIND(?statement2 as ?YouTubeEntity)
+    BIND(?ref as ?Hash)
   }
   BIND(REGEX(STR(?value), "^(UC([A-Za-z0-9_-]){22})$") AS ?regexresult)
   BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
@@ -208,14 +209,13 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $referenceList = $statement->getReferences();
 			    var_dump($statement);
 			    var_dump($referenceList->isEmpty());
-			    $oldReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
-					\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($data[$i]['YouTube']['value']))));
-			    $oldReferenceHash = $oldReference->getHash();
+			    $oldReferenceHash=$data[$i]['Hash']['value'];
+			    var_dump($oldReferenceHash);
 			    $newReference = new Wikibase\DataModel\Reference(array(new \Wikibase\DataModel\Snak\PropertyValueSnak(
 					\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid))));
 			    $newReferenceHash = $newReference->getHash();
-			    $services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
-			    $services->newRevisionSaver()->save($revision, $editinfo);
+			    //$services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
+			    //$services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
 			    //trigger_error($e->getMessage());
 			    die($e->getMessage());
