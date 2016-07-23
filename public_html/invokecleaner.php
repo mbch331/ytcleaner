@@ -173,7 +173,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 		if ($snaktype == 'mainsnak') {
 		    if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
 			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]');
-			$revision = $services->newRevisionGetter()->getFromId($id);
+			$revision = $getter->getFromId($id);
 			$item = $revision->getContent()->getData();
 			$statementList = $item->getStatements();
 			$statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
@@ -189,7 +189,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			$statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
 			$mainStatement = $statement->getFirstStatementWithGuid($guid);
 			$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
-			$services->newRevisionSaver()->save($revision, $editinfo);
+			$saver->save($revision, $editinfo);
 			$channelid = 'novalue';
 		    }
 		    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
@@ -216,7 +216,7 @@ require_once( __DIR__ . "/vendor/autoload.php" );
 			    $services->newReferenceSetter()->set($newReference, $guid, $oldReference, $editinfo);
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (UsageException $e) {
-			    var_dump($e);
+			    trigger_error($e->message);
 			    echo 'Problems Mr. Remko';
 			}
 		    }
