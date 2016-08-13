@@ -1,0 +1,14 @@
+{
+    "name": "rdk/you-tube-data-cleaner-for-wikidata",
+    "description": "Description of project YouTube data cleaner for Wikidata.",
+    "authors": [
+	{
+	    "name": "Remko de Keijzer",
+	    "email": "remko@remkodekeijzer.nl"
+	}
+    ],
+    "require": {
+	"addwiki/wikibase-api": "0.7.0"
+    },
+    "license": "GPL-3.0+"
+}
