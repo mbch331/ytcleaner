@@ -57,6 +57,5 @@ else
 	echo("<p>No logfile found.</p>\r\n<p><a href=\"index.php\" rel=\"root\">Return to the main page</a></p>");
 }
 ?>
-<p><a href="index.php" rel="root">Return to the main page</a></p>
 </body>
 </html>
