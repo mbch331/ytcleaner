@@ -10,10 +10,5 @@
     "require": {
 	"addwiki/wikibase-api": "0.7.0"
     },
-    "extra": {
-	"installer-paths": {
-	    "public_html/vendor/{$name}": ["addwiki/wikibase-api"]
-	}
-    },
     "license": "GPL-3.0+"
 }
