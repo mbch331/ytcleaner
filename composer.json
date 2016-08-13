@@ -8,11 +8,11 @@
 	}
     ],
     "require": {
-	"composer/installers": "~1.0"
+	"addwiki/wikibase-api": "0.7.0"
     },
     "extra": {
 	"installer-paths": {
-	    "public_html/vendor": ["addwiki/wikibase-api"]
+	    "public_html/vendor/{$name}": ["addwiki/wikibase-api"]
 	}
     },
     "license": "GPL-3.0+"
