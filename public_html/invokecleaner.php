@@ -13,7 +13,7 @@ use Mediawiki\Api\UsageException;
 require_once( __DIR__ . '/header.inc');
 require_once( __DIR__ . '/../include/accountdata.inc');
 require_once( __DIR__ . '/disallow.php');
-require_once( __DIR__ . "../vendor/autoload.php" );
+require_once( __DIR__ . "/../vendor/autoload.php" );
 ?>
 <!doctype HTML>
 <html>
