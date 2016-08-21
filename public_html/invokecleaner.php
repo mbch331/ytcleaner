@@ -14,6 +14,7 @@ require_once( __DIR__ . '/header.inc');
 require_once( __DIR__ . '/../include/accountdata.inc');
 require_once( __DIR__ . '/disallow.php');
 require_once( __DIR__ . "/../vendor/autoload.php" );
+ini_set('default_charset', 'UTF-8');
 ?>
 <!doctype HTML>
 <html>
@@ -110,26 +111,30 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		return $wdresult;
 	    }
 
+	    /**
+	     * @author Remko de Keijzer <remko@remkodekeijzer.nl>
+	     * @return void
+	     * @var array $nonMainSnakMail Array containing data for non mainsnaks
+	     * @var PHPMailer $mail mail function
+	     */
 	    function logNonMainSnakMail($nonMainSnakMail) {
-		/**
-		 * @author Remko de Keijzer <remko@remkodekeijzer.nl>
-		 * @return void
-		 * @var array $nonMainSnakMail Array containing data for non mainsnaks
-		 * @var PHPMailer $mail mail function
-		 */
 		$mail = new PHPMailer;
-		$mail->SMTPDebug = 3;
+		$mail->SMTPDebug = 2;
 		$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
 		$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
 		$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
 		$mail->isHTML(true);
+		$mail->CharSet = 'utf-8';
 		$mail->Subject = "Non mainsnaks using P2397";
-		
-		foreach($nonMainSnakMail as $key =>$value) {
+		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n";
+		foreach ($nonMainSnakMail as $key => $value) {
 		    var_dump($value);
-		    $bodytable.= '<td>'.$value['item'].'</td>';
+		    $bodytable.= "<tr>\r\n<td>" . $value['item'] . "</td>";
+		    $bodytable.="<td>" . $value['type'] . "</td>";
+		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
-		
+		$bodytable.="</table>";
+		$mail->msgHTML($bodytable);
 		var_dump($mail);
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
