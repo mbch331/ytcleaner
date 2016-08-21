@@ -134,7 +134,7 @@ ini_set('default_charset', 'UTF-8');
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
 		$bodytable.="</table>";
-		$mail->msgHTML($bodytable);
+		$mail->Body=$bodytable;
 		var_dump($mail);
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
