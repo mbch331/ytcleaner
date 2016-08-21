@@ -129,13 +129,17 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 	    $dataWikidata = json_decode($jsonWikidata, true);
 	    $data = $dataWikidata['results']['bindings'];
 	    $nonMainSnak = array(); //Empty array for adding non mainsnakdata
+	    $nonMainSnakCounter = 0; //Start with 0;
 	    if (count($data) == 0) {
 		echo "Geen resultaten";
 	    } else {
 		for ($i = 0; $i < count($data); $i++) {
 		    $id = str_replace('http://www.wikidata.org/entity/', '', $data[$i]['item']['value']);
 		    if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
-			var_dump($data[$i]);
+			$nonMainSnak[$nonMainSnakCounter]['item'] = $data[$i]['item']['value'];
+			$nonMainSnak[$nonMainSnakCounter]['value'] = $data[$i]['YouTube']['value'];
+			$nonMainSnak[$nonMainSnakCounter]['type'] = $data[$i]['snak']['value'];
+			$nonMainSnakCounter++;
 			continue;
 		    }
 		    $ytid = $data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
@@ -203,6 +207,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
+		var_dump($nonMainSnak);
 	    }
 	    ?></p>
 	<p>Finished updating</p>
