@@ -14,6 +14,7 @@ require_once( __DIR__ . '/header.inc');
 require_once( __DIR__ . '/../include/accountdata.inc');
 require_once( __DIR__ . '/disallow.php');
 require_once( __DIR__ . "/../vendor/autoload.php" );
+ini_set('default_charset', 'UTF-8');
 ?>
 <!doctype HTML>
 <html>
@@ -110,6 +111,37 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		return $wdresult;
 	    }
 
+	    /**
+	     * @author Remko de Keijzer <remko@remkodekeijzer.nl>
+	     * @return void
+	     * @var array $nonMainSnakMail Array containing data for non mainsnaks
+	     * @var PHPMailer $mail mail function
+	     */
+	    function logNonMainSnakMail($nonMainSnakMail) {
+		$mail = new PHPMailer;
+		$mail->SMTPDebug = 2;
+		$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
+		$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+		$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
+		$mail->isHTML(true);
+		$mail->CharSet = 'utf-8';
+		$mail->Subject = "Non mainsnaks using P2397";
+		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
+		foreach ($nonMainSnakMail as $key => $value) {
+		    $bodytable.= "<tr>\r\n<td>" . $value['item'] . "</td>";
+		    $bodytable.="<td>" . $value['type'] . "</td>";
+		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+		}
+		$bodytable.="</tbody>\r\n</table>";
+		$mail->Body=$bodytable;
+		if (!$mail->send()) {
+		    echo 'Message could not be sent.';
+		    echo 'Mailer Error: ' . $mail->ErrorInfo;
+		} else {
+		    echo 'Message has been sent';
+		}
+	    }
+
 // Use the mediawiki api and Login
 	    $api = new MediawikiApi("https://www.wikidata.org/w/api.php");
 	    $api->login(new ApiUser($wduser, $wdpass));
@@ -120,18 +152,26 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 	    $services = new WikibaseFactory(
 		    $api, new DataValues\Deserializers\DataValueDeserializer($dataValueClasses), new DataValues\Serializers\DataValueSerializer()
 	    );
+
 // Get 2 specific services
 	    $getter = $services->newRevisionGetter();
 	    $saver = $services->newRevisionSaver();
+
 	    $jsonWikidata = checkWikidata();
 	    $dataWikidata = json_decode($jsonWikidata, true);
 	    $data = $dataWikidata['results']['bindings'];
+	    $nonMainSnak = array(); //Empty array for adding non mainsnakdata
+	    $nonMainSnakCounter = 0; //Start with 0;
 	    if (count($data) == 0) {
 		echo "Geen resultaten";
 	    } else {
 		for ($i = 0; $i < count($data); $i++) {
 		    $id = str_replace('http://www.wikidata.org/entity/', '', $data[$i]['item']['value']);
 		    if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
+			$nonMainSnak[$nonMainSnakCounter]['item'] = $data[$i]['item']['value'];
+			$nonMainSnak[$nonMainSnakCounter]['value'] = $data[$i]['YouTube']['value'];
+			$nonMainSnak[$nonMainSnakCounter]['type'] = $data[$i]['snak']['value'];
+			$nonMainSnakCounter++;
 			continue;
 		    }
 		    $ytid = $data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
@@ -199,6 +239,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
+		logNonMainSnakMail($nonMainSnak);
 	    }
 	    ?></p> 
 	<p>Finished updating</p>
