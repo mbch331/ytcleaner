@@ -134,7 +134,6 @@ ini_set('default_charset', 'UTF-8');
 		}
 		$bodytable.="</tbody>\r\n</table>";
 		$mail->Body=$bodytable;
-		var_dump($mail);
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
 		    echo 'Mailer Error: ' . $mail->ErrorInfo;
