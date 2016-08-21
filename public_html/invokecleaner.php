@@ -128,78 +128,79 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 	    $data = $dataWikidata['results']['bindings'];
 	    if (count($data) == 0) {
 		echo "Geen resultaten";
-	    }
-	    for ($i = 0; $i < count($data); $i++) {
-		$id = str_replace('http://www.wikidata.org/entity/', '', $data[$i]['item']['value']);
-		if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
-		    continue;
-		}
-		$ytid = $data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
-		$ytmatch = preg_match("/UC[a-zA-Z0-9_-]{22}/", $ytid, $ytchannel);
-		$linkCheck = preg_match("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/)?/i", $ytid); //Is it an URL?
-		if ($linkCheck == 0) {
-		    $ytid = 'http://www.youtube.com/' . $ytid; //Turn it into an URL
-		}
-		if ($ytmatch != 0) { //Channel id already present in link
-		    $channelid = $ytchannel[0];
-		} else {
-		    $ch = curl_init();
-		    curl_setopt($ch, CURLOPT_URL, $ytid);
-		    curl_setopt($ch, CURLOPT_HEADER, 0);
-		    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-		    curl_setopt($ch, CURLOPT_POST, FALSE);
-		    curl_setopt($ch, CURLOPT_USERAGENT, 'Mbch/0.1');
-		    curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
-		    curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
-		    curl_setopt($ch, CURLOPT_FAILONERROR, TRUE);
-		    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
-		    $ytpage = curl_exec($ch);
-		    curl_close($ch);
-		    $channelid = '""';
-		    libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
-		    if ($ytpage != '') {
-			$doc = new DOMDocument();
-			$doc->loadHTML($ytpage);
-			$metas = $doc->getElementsByTagName('meta');
-			foreach ($metas as $meta) {
-			    if ($meta->getAttribute('itemprop') == 'channelId') {
-				$channelid = $meta->getAttribute('content');
-			    }
-			}
-		    } else {
-			$channelid = '';
+	    } else {
+		for ($i = 0; $i < count($data); $i++) {
+		    $id = str_replace('http://www.wikidata.org/entity/', '', $data[$i]['item']['value']);
+		    if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
+			continue;
 		    }
-		    libxml_use_internal_errors(false); //Back to normal state
+		    $ytid = $data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
+		    $ytmatch = preg_match("/UC[a-zA-Z0-9_-]{22}/", $ytid, $ytchannel);
+		    $linkCheck = preg_match("/http(s)?\:\/\/www\.youtube\.com\/(channel\/|user\/|c\/)?/i", $ytid); //Is it an URL?
+		    if ($linkCheck == 0) {
+			$ytid = 'http://www.youtube.com/' . $ytid; //Turn it into an URL
+		    }
+		    if ($ytmatch != 0) { //Channel id already present in link
+			$channelid = $ytchannel[0];
+		    } else {
+			$ch = curl_init();
+			curl_setopt($ch, CURLOPT_URL, $ytid);
+			curl_setopt($ch, CURLOPT_HEADER, 0);
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+			curl_setopt($ch, CURLOPT_POST, FALSE);
+			curl_setopt($ch, CURLOPT_USERAGENT, 'Mbch/0.1');
+			curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
+			curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
+			curl_setopt($ch, CURLOPT_FAILONERROR, TRUE);
+			curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
+			$ytpage = curl_exec($ch);
+			curl_close($ch);
+			$channelid = '""';
+			libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
+			if ($ytpage != '') {
+			    $doc = new DOMDocument();
+			    $doc->loadHTML($ytpage);
+			    $metas = $doc->getElementsByTagName('meta');
+			    foreach ($metas as $meta) {
+				if ($meta->getAttribute('itemprop') == 'channelId') {
+				    $channelid = $meta->getAttribute('content');
+				}
+			    }
+			} else {
+			    $channelid = '';
+			}
+			libxml_use_internal_errors(false); //Back to normal state
+		    }
+		    $pattern = "/Q(\d+)-/i";
+		    $replace = "Q$1\$";
+		    $guid = preg_replace($pattern, $replace, str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+		    if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]');
+			$revision = $services->newRevisionGetter()->getFromId($id);
+			$item = $revision->getContent()->getData();
+			$statementList = $item->getStatements();
+			$statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
+			$mainStatement = $statement->getFirstStatementWithGuid($guid);
+			$mainStatement->setMainSnak(new \Wikibase\DataModel\Snak\PropertyValueSnak(
+				\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid)));
+			$services->newRevisionSaver()->save($revision, $editinfo);
+		    } elseif ($channelid == '') {
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]');
+			$revision = $services->newRevisionGetter()->getFromId($id);
+			$item = $revision->getContent()->getData();
+			$statementList = $item->getStatements();
+			$statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
+			$mainStatement = $statement->getFirstStatementWithGuid($guid);
+			$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
+			$services->newRevisionSaver()->save($revision, $editinfo);
+			$channelid = 'novalue';
+		    }
+		    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
+		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
-		$pattern = "/Q(\d+)-/i";
-		$replace = "Q$1\$";
-		$guid = preg_replace($pattern, $replace, str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-		if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
-		    $editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]');
-		    $revision = $services->newRevisionGetter()->getFromId($id);
-		    $item = $revision->getContent()->getData();
-		    $statementList = $item->getStatements();
-		    $statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
-		    $mainStatement = $statement->getFirstStatementWithGuid($guid);
-		    $mainStatement->setMainSnak(new \Wikibase\DataModel\Snak\PropertyValueSnak(
-			    \Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid)));
-		    $services->newRevisionSaver()->save($revision, $editinfo);
-		} elseif ($channelid == '') {
-		    $editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]');
-		    $revision = $services->newRevisionGetter()->getFromId($id);
-		    $item = $revision->getContent()->getData();
-		    $statementList = $item->getStatements();
-		    $statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
-		    $mainStatement = $statement->getFirstStatementWithGuid($guid);
-		    $removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
-		    $services->newRevisionSaver()->save($revision, $editinfo);
-		    $channelid = 'novalue';
-		}
-		$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-		echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
-		logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 	    }
-	    ?></p>
+	    ?></p> 
 	<p>Finished updating</p>
 	<p><a href="index.php" rel="root">Return to the main page</a></p>
     </body>
