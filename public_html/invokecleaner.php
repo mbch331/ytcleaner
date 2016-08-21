@@ -121,9 +121,15 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		$mail->SMTPDebug = 3;
 		$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
 		$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+		$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
 		$mail->isHTML(true);
 		$mail->Subject = "Non mainsnaks using P2397";
-		$mail->Body = "Test <b>mail</b>";
+		
+		foreach($nonMainSnakMail as $key =>$value) {
+		    var_dump($value);
+		    $bodytable.= '<td>'.$value['item'].'</td>';
+		}
+		
 		var_dump($mail);
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
