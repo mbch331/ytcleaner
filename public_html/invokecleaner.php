@@ -128,7 +128,6 @@ ini_set('default_charset', 'UTF-8');
 		$mail->Subject = "Non mainsnaks using P2397";
 		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n";
 		foreach ($nonMainSnakMail as $key => $value) {
-		    var_dump($value);
 		    $bodytable.= "<tr>\r\n<td>" . $value['item'] . "</td>";
 		    $bodytable.="<td>" . $value['type'] . "</td>";
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
