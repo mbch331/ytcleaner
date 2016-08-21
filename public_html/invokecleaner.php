@@ -120,18 +120,22 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 	    $services = new WikibaseFactory(
 		    $api, new DataValues\Deserializers\DataValueDeserializer($dataValueClasses), new DataValues\Serializers\DataValueSerializer()
 	    );
-// Get 2 specific services
+
+	    // Get 2 specific services
 	    $getter = $services->newRevisionGetter();
 	    $saver = $services->newRevisionSaver();
+
 	    $jsonWikidata = checkWikidata();
 	    $dataWikidata = json_decode($jsonWikidata, true);
 	    $data = $dataWikidata['results']['bindings'];
+	    $nonMainSnak = array(); //Empty array for adding non mainsnakdata
 	    if (count($data) == 0) {
 		echo "Geen resultaten";
 	    } else {
 		for ($i = 0; $i < count($data); $i++) {
 		    $id = str_replace('http://www.wikidata.org/entity/', '', $data[$i]['item']['value']);
 		    if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
+			var_dump($data[$i]);
 			continue;
 		    }
 		    $ytid = $data[$i]['YouTube']['value']; //Lets store it in a variable, easier to re-use
@@ -200,7 +204,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
 	    }
-	    ?></p> 
+	    ?></p>
 	<p>Finished updating</p>
 	<p><a href="index.php" rel="root">Return to the main page</a></p>
     </body>
