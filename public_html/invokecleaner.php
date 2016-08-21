@@ -14,6 +14,7 @@ require_once( __DIR__ . '/header.inc');
 require_once( __DIR__ . '/../include/accountdata.inc');
 require_once( __DIR__ . '/disallow.php');
 require_once( __DIR__ . "/../vendor/autoload.php" );
+
 ?>
 <!doctype HTML>
 <html>
@@ -108,6 +109,17 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		$url = "https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json";
 		$wdresult = invokeURL($url, TRUE);
 		return $wdresult;
+	    }
+	    function logNonMainSnakMail($nonMainSnakMail) {
+		/**
+		 * @author Remko de Keijzer <remko@remkodekeijzer.nl>
+		 * @return void
+		 * @var array $nonMainSnakMail Array containing data for non mainsnaks
+		 * @var PHPMailer $mail mail function
+		 */
+		$mail = new PHPMailer;
+		$mail->SMTPDebug = 3;
+		var_dump($mail);
 	    }
 
 // Use the mediawiki api and Login
@@ -207,7 +219,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
-		var_dump($nonMainSnak);
+		logNonMainSnakMail($nonMainSnak);
 	    }
 	    ?></p>
 	<p>Finished updating</p>
