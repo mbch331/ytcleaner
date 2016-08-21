@@ -14,7 +14,6 @@ require_once( __DIR__ . '/header.inc');
 require_once( __DIR__ . '/../include/accountdata.inc');
 require_once( __DIR__ . '/disallow.php');
 require_once( __DIR__ . "/../vendor/autoload.php" );
-
 ?>
 <!doctype HTML>
 <html>
@@ -110,6 +109,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		$wdresult = invokeURL($url, TRUE);
 		return $wdresult;
 	    }
+
 	    function logNonMainSnakMail($nonMainSnakMail) {
 		/**
 		 * @author Remko de Keijzer <remko@remkodekeijzer.nl>
@@ -119,7 +119,18 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		 */
 		$mail = new PHPMailer;
 		$mail->SMTPDebug = 3;
+		$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
+		$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+		$mail->isHTML(true);
+		$mail->Subject = "Non mainsnaks using P2397";
+		$mail->Body = "Test <b>mail</b>";
 		var_dump($mail);
+		if (!$mail->send()) {
+		    echo 'Message could not be sent.';
+		    echo 'Mailer Error: ' . $mail->ErrorInfo;
+		} else {
+		    echo 'Message has been sent';
+		}
 	    }
 
 // Use the mediawiki api and Login
@@ -133,7 +144,7 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 		    $api, new DataValues\Deserializers\DataValueDeserializer($dataValueClasses), new DataValues\Serializers\DataValueSerializer()
 	    );
 
-	    // Get 2 specific services
+// Get 2 specific services
 	    $getter = $services->newRevisionGetter();
 	    $saver = $services->newRevisionSaver();
 
