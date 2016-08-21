@@ -126,13 +126,13 @@ ini_set('default_charset', 'UTF-8');
 		$mail->isHTML(true);
 		$mail->CharSet = 'utf-8';
 		$mail->Subject = "Non mainsnaks using P2397";
-		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n";
+		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
 		foreach ($nonMainSnakMail as $key => $value) {
 		    $bodytable.= "<tr>\r\n<td>" . $value['item'] . "</td>";
 		    $bodytable.="<td>" . $value['type'] . "</td>";
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
-		$bodytable.="</table>";
+		$bodytable.="</tbody>\r\n</table>";
 		$mail->Body=$bodytable;
 		var_dump($mail);
 		if (!$mail->send()) {
