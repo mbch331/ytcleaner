@@ -133,7 +133,7 @@ ini_set('default_charset', 'UTF-8');
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
 		$bodytable.="</tbody>\r\n</table>";
-		$mail->Body=$bodytable;
+		$mail->Body = $bodytable;
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
 		    echo 'Mailer Error: ' . $mail->ErrorInfo;
@@ -239,7 +239,9 @@ ini_set('default_charset', 'UTF-8');
 		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
 		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 		}
-		logNonMainSnakMail($nonMainSnak);
+		if (count($nonMainSnak) > 0) {
+		    logNonMainSnakMail($nonMainSnak);
+		}
 	    }
 	    ?></p> 
 	<p>Finished updating</p>
