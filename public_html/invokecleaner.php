@@ -162,6 +162,7 @@ ini_set('default_charset', 'UTF-8');
 	    $data = $dataWikidata['results']['bindings'];
 	    $nonMainSnak = array(); //Empty array for adding non mainsnakdata
 	    $nonMainSnakCounter = 0; //Start with 0;
+	    var_dump($data);
 	    if (count($data) == 0) {
 		echo "Geen resultaten";
 	    } else {
