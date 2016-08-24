@@ -244,7 +244,7 @@ ini_set('default_charset', 'UTF-8');
 		}
 	    }
 	    ?></p> 
-	<p>Finished updating</p>
+	<?php if (count($data)) {?><p>Finished updating</p> <?php } ?>
 	<p><a href="index.php" rel="root">Return to the main page</a></p>
     </body>
 </html>
