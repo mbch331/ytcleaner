@@ -133,7 +133,7 @@ ini_set('default_charset', 'UTF-8');
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
 		$bodytable.="</tbody>\r\n</table>";
-		$mail->Body = $bodytable;
+		$mail->Body = '<!--'.count($nonMainSnakMail).'-->'.$bodytable;
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
 		    echo 'Mailer Error: ' . $mail->ErrorInfo;
