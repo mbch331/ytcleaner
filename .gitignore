@@ -2,7 +2,7 @@ cookiefile.tmp
 ytcleaner.tsv
 php.ini
 vendor
-composer.lock
 nbproject/private/
-!/composer.lock
 cron-tools.ytcleaner-1.*
+.selected_editor
+.cache
