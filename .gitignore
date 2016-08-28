@@ -5,3 +5,4 @@ vendor
 composer.lock
 nbproject/private/
 !/composer.lock
+cron-tools.ytcleaner-1.*
