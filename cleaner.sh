@@ -4,7 +4,6 @@
 #$ -o /dev/null
 #$ -e $HOME/log/cron-tools.ytcleaner-1.err
 #$ -b y
-#$ -sync y
 
 echo $HOME
-wget -a $HOME/log/cleaner.log http://tools.wmflabs.org/ytcleaner/invokecleaner.php 2>&1 | mail -e -s "YTcleaner cron" mbch331.wikipedia@gmail.com
+wget -a $HOME/log/cleaner.log "http://tools.wmflabs.org/ytcleaner/invokecleaner.php" 2>&1 | mail -e -s "YTcleaner cron" mbch331.wikipedia@gmail.com
