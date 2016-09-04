@@ -235,6 +235,7 @@ ini_set('default_charset', 'UTF-8');
 			    $removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
 			    $errorcode = $e->getApiCode();
+			    var_dump($errorcode);
 			    if ($errorcode == 68) {
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } else {
