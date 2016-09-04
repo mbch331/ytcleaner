@@ -238,7 +238,8 @@ ini_set('default_charset', 'UTF-8');
 			    if ($errorcode == 68) {
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } else {
-				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t".$e->getMessage());
+				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage());
 				continue;
 			    }
 			}
@@ -253,8 +254,8 @@ ini_set('default_charset', 'UTF-8');
 		    logNonMainSnakMail($nonMainSnak);
 		}
 	    }
-	    ?></p> 
-	    <?php if ((count($data) - count($nonMainSnak)) > 0) { ?><p>Finished updating</p> <?php } ?>
+	    ?></p>
+	<?php if ((count($data) - count($nonMainSnak)) > 0) { ?><p>Finished updating</p> <?php } ?>
 	<p><a href="index.php" rel="root">Return to the main page</a></p>
     </body>
 </html>
