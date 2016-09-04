@@ -133,7 +133,7 @@ ini_set('default_charset', 'UTF-8');
 		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
 		$bodytable.="</tbody>\r\n</table>";
-		$mail->Body = '<!--'.count($nonMainSnakMail).'-->'.$bodytable;
+		$mail->Body = '<!--' . count($nonMainSnakMail) . '-->' . $bodytable;
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
 		    echo 'Mailer Error: ' . $mail->ErrorInfo;
@@ -231,7 +231,17 @@ ini_set('default_charset', 'UTF-8');
 			$statementList = $item->getStatements();
 			$statement = $statementList->getByPropertyId(\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397));
 			$mainStatement = $statement->getFirstStatementWithGuid($guid);
-			$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
+			try {
+			    $removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
+			} catch (Mediawiki\Api\UsageException $e) {
+			    $errorcode = $e->getApiCode();
+			    if ($errorcode == 68) {
+				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
+			    } else {
+				logytc($e->getApiResult());
+				continue;
+			    }
+			}
 			$services->newRevisionSaver()->save($revision, $editinfo);
 			$channelid = 'novalue';
 		    }
@@ -244,7 +254,7 @@ ini_set('default_charset', 'UTF-8');
 		}
 	    }
 	    ?></p> 
-	<?php if ((count($data)-count($nonMainSnak))>0) {?><p>Finished updating</p> <?php } ?>
+	    <?php if ((count($data) - count($nonMainSnak)) > 0) { ?><p>Finished updating</p> <?php } ?>
 	<p><a href="index.php" rel="root">Return to the main page</a></p>
     </body>
 </html>
