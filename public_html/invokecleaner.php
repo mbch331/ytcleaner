@@ -238,7 +238,7 @@ ini_set('default_charset', 'UTF-8');
 			    if ($errorcode == 68) {
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } else {
-				logytc($e->getApiResult());
+				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t".$e->getMessage());
 				continue;
 			    }
 			}
