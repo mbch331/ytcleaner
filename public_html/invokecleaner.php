@@ -234,10 +234,7 @@ ini_set('default_charset', 'UTF-8');
 			try {
 			    $removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
-			    $errorcode = $e->getCode();
-			    var_dump($errorcode);
-			    var_dump($e->getMessage());
-			    if ($errorcode == 68) {
+			    if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } elseif($errorcode>0) {
 				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
