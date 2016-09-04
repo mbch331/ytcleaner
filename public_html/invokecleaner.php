@@ -236,7 +236,7 @@ ini_set('default_charset', 'UTF-8');
 			} catch (Mediawiki\Api\UsageException $e) {
 			    if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
-			    } elseif($errorcode>0) {
+			    } else {
 				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
 				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage());
 				continue;
