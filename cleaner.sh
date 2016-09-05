@@ -6,5 +6,5 @@
 #$ -b y
 #$ -sync y
 
-echo $HOME
+cd $home/log
 wget -a $HOME/log/cleaner.log "http://tools.wmflabs.org/ytcleaner/invokecleaner.php" 2>&1 | mail -e -s "YTcleaner cron" mbch331.wikipedia@gmail.com
