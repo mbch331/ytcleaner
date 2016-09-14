@@ -268,29 +268,30 @@
         },
         {
             "name": "diff/diff",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wmde/Diff.git",
-                "reference": "779bd922b53a4483f722c546621c0a401e3f2900"
+                "reference": "f4f4da8b41f77b9c94c13b2762fb05676e4179c9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wmde/Diff/zipball/779bd922b53a4483f722c546621c0a401e3f2900",
-                "reference": "779bd922b53a4483f722c546621c0a401e3f2900",
+                "url": "https://api.github.com/repos/wmde/Diff/zipball/f4f4da8b41f77b9c94c13b2762fb05676e4179c9",
+                "reference": "f4f4da8b41f77b9c94c13b2762fb05676e4179c9",
                 "shasum": ""
             },
             "require": {
                 "php": ">=5.3.0"
             },
             "require-dev": {
-                "phpmd/phpmd": "~2.1",
-                "squizlabs/php_codesniffer": "~2.1"
+                "phpmd/phpmd": "~2.3",
+                "phpunit/phpunit": "~4.8",
+                "squizlabs/php_codesniffer": "~2.3"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "2.0.x-dev"
+                    "dev-master": "2.1.x-dev"
                 }
             },
             "autoload": {
@@ -322,7 +323,7 @@
                 "patching",
                 "wikidata"
             ],
-            "time": "2015-03-17 15:21:21"
+            "time": "2016-09-01 14:15:59"
         },
         {
             "name": "guzzlehttp/guzzle",

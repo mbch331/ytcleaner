@@ -215,7 +215,7 @@ ini_set('default_charset', 'UTF-8');
 		    $replace = "Q$1\$";
 		    $guid = preg_replace($pattern, $replace, str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
 		    if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
-			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]');
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]',$minor=false,$bot=true);
 			$revision = $services->newRevisionGetter()->getFromId($id);
 			$item = $revision->getContent()->getData();
 			$statementList = $item->getStatements();
@@ -225,7 +225,7 @@ ini_set('default_charset', 'UTF-8');
 				\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid)));
 			$services->newRevisionSaver()->save($revision, $editinfo);
 		    } elseif ($channelid == '') {
-			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]');
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]',$minor=false,$bot=true);
 			$revision = $services->newRevisionGetter()->getFromId($id);
 			$item = $revision->getContent()->getData();
 			$statementList = $item->getStatements();
