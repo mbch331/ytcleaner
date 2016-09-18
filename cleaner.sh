@@ -7,4 +7,4 @@
 #$ -sync y
 
 cd $HOME/log
-wget -a $HOME/log/cleaner.log "http://tools.wmflabs.org/ytcleaner/invokecleaner.php" 2>&1 | mail -e -s "YTcleaner cron" mbch331.wikipedia@gmail.com
+wget -O - -a $HOME/log/cleaner.log "http://tools.wmflabs.org/ytcleaner/invokecleaner.php" | mail -e -s "YTcleaner cron" mbch331.wikipedia@gmail.com
