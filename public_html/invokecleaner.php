@@ -226,14 +226,9 @@ ini_set('default_charset', 'UTF-8');
 			try {
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
-			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", ""
-				    , str_replace('http://www.wikidata.org/entity/statement/'
-					    , ''
-					    , $data[$i]['YouTubeEntity']['value']));
-			    logytc(date("Y-m-d H:i T") . "\t$qid\t"
-				    . $data[$i]['YouTube']['value']
-				    . "\t$channelid\t"
-				    . $e->getMessage());
+			    var_dump($e->getMessage());
+			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage());
 			    continue;
 			}
 		    } elseif ($channelid == '') {
