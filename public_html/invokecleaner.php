@@ -215,7 +215,7 @@ ini_set('default_charset', 'UTF-8');
 		    $replace = "Q$1\$";
 		    $guid = preg_replace($pattern, $replace, str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
 		    if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
-			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]',$minor=false,$bot=true);
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]', $minor = false, $bot = true);
 			$revision = $services->newRevisionGetter()->getFromId($id);
 			$item = $revision->getContent()->getData();
 			$statementList = $item->getStatements();
@@ -223,9 +223,21 @@ ini_set('default_charset', 'UTF-8');
 			$mainStatement = $statement->getFirstStatementWithGuid($guid);
 			$mainStatement->setMainSnak(new \Wikibase\DataModel\Snak\PropertyValueSnak(
 				\Wikibase\DataModel\Entity\PropertyId::newFromNumber(2397), new \DataValues\StringValue($channelid)));
-			$services->newRevisionSaver()->save($revision, $editinfo);
+			try {
+			    $services->newRevisionSaver()->save($revision, $editinfo);
+			} catch (Mediawiki\Api\UsageException $e) {
+			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", ""
+				    , str_replace('http://www.wikidata.org/entity/statement/'
+					    , ''
+					    , $data[$i]['YouTubeEntity']['value']));
+			    logytc(date("Y-m-d H:i T") . "\t$qid\t"
+				    . $data[$i]['YouTube']['value']
+				    . "\t$channelid\t"
+				    . $e->getMessage());
+			    continue;
+			}
 		    } elseif ($channelid == '') {
-			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]',$minor=false,$bot=true);
+			$editinfo = new Mediawiki\DataModel\EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]', $minor = false, $bot = true);
 			$revision = $services->newRevisionGetter()->getFromId($id);
 			$item = $revision->getContent()->getData();
 			$statementList = $item->getStatements();
