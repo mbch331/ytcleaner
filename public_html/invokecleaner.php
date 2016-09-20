@@ -27,7 +27,12 @@ ini_set('default_charset', 'UTF-8');
     <body>
 	<h1>YouTube Channel ID cleaner for Wikidata - The results</h1>
 	<p><?php
-
+	    
+	    /**
+	     * 
+	     * @param string $text Line to be added to the logfile
+	     * @return void
+	     */
 	    function logytc($text) {
 		try {
 		    $file = fopen('ytcleaner.tsv', 'a+');
