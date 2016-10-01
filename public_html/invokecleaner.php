@@ -110,7 +110,8 @@ ini_set('default_charset', 'UTF-8');
   BIND(?value as ?YouTube)
   SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
   FILTER(?result = "fail")
-}');
+}
+#TOOL:YTCleaner');
 		$url = "https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json";
 		$wdresult = invokeURL($url, TRUE);
 		return $wdresult;
