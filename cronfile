@@ -1,1 +1,1 @@
-0 0,12 * * * qsub $HOME/cleaner.sh
+0 10,22 * * * qsub $HOME/cleaner.sh
