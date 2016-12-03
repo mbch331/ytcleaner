@@ -6,5 +6,5 @@ nbproject/private/
 cron-tools.ytcleaner-1.*
 .selected_editor
 .cache
-log
+log/*
 !log/.gitkeep
