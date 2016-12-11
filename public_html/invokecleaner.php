@@ -250,7 +250,7 @@ ini_set('default_charset', 'UTF-8');
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } else {
 				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage());
+				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage())."\r\n";
 				continue;
 			    }
 			}
