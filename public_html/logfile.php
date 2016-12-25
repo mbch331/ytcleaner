@@ -38,7 +38,7 @@ require_once('disallow.php');
 		for ($i = 1; $i < count($logcontents); $i++) { //We don't need the first line
 		    $date = DateTime::createFromFormat('Y-m-d H:i T', $logcontents[$i][0]);
 		    $date = $date->format("d-m-Y H:i T");
-		    echo('<tr><td>' . $date . '</td><td><a href="wd.php?wdpage=' . $logcontents[$i][1] . '" target="_blank rel="nofollow">' . $logcontents[$i][1] . '</a></td><td>' . htmlentities($logcontents[$i][2]) . '</td><td>' . htmlentities($logcontents[$i][3]) . '</td><td>' . htmlentities($logcontents[$i][4]) . '</td></tr>' . "\r\n");
+		    echo('<tr><td>' . $date . '</td><td><a href="wd.php?wdpage=' . $logcontents[$i][1] . '" target="_blank rel="nofollow">' . $logcontents[$i][1] . '</a></td><td>' . htmlentities($logcontents[$i][2]) . '</td><td>' . htmlentities($logcontents[$i][3]) . '</td><td>' . htmlentities($logcontents[$i][4]) . '</td></tr>' . "\n");
 		}
 		echo ('</table>');
 	    } catch (Exception $e) {
