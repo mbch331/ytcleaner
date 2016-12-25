@@ -1,6 +1,5 @@
 <?php
 require_once('header.inc');
-require_once('disallow.php');
 ?>
 <!doctype HTML>
 <html>
