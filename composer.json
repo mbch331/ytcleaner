@@ -8,8 +8,8 @@
 	}
     ],
     "require": {
-	"addwiki/wikibase-api": "^0",
-        "phpmailer/phpmailer": "^5.2"
+	"phpmailer/phpmailer": "^5.2",
+        "addwiki/wikibase-api": "^0.7.0"
     },
     "license": "GPL-3.0+"
 }

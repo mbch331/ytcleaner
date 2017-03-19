@@ -1,5 +1,6 @@
 cookiefile.tmp
 ytcleaner.tsv
+ytcleaner.tsv.*
 php.ini
 vendor
 nbproject/private/
@@ -8,3 +9,7 @@ cron-tools.ytcleaner-1.*
 .cache
 log/*
 !log/.gitkeep
+cleaner.*
+!cleaner.sh
+composer.lock
+replica.my.cnf
