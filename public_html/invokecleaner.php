@@ -233,7 +233,7 @@ ini_set('default_charset', 'UTF-8');
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
 			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage());
+			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t\"" . $e->getMessage()."\"");
 			    continue;
 			}
 		    } elseif ($channelid == '') {
@@ -250,7 +250,7 @@ ini_set('default_charset', 'UTF-8');
 				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			    } else {
 				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . $e->getMessage())."\r\n";
+				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . str_replace("\n", " ", $e->getApiResult())."\r\n");
 				continue;
 			    }
 			}
@@ -267,6 +267,6 @@ ini_set('default_charset', 'UTF-8');
 	    }
 	    ?></p>
 	<?php if ((count($data) - count($nonMainSnak)) > 0) { ?><p>Finished updating</p> <?php } ?>
-	<p><a href="index.php" rel="root">Return to the main page</a></p>
+	<p><a href="index.php">Return to the main page</a></p>
     </body>
 </html>
