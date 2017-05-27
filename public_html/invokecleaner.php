@@ -27,7 +27,7 @@ ini_set('default_charset', 'UTF-8');
     <body>
 	<h1>YouTube Channel ID cleaner for Wikidata - The results</h1>
 	<p><?php
-	    
+
 	    /**
 	     * 
 	     * @param string $text Line to be added to the logfile
@@ -36,7 +36,7 @@ ini_set('default_charset', 'UTF-8');
 	    function logytc($text) {
 		try {
 		    $file = fopen('ytcleaner.tsv', 'a+');
-		    fwrite($file, $text);
+		    fwrite($file, $text.PHP_EOL);
 		} catch (Exception $e) {
 		    trigger_error($e->getMessage());
 		}
@@ -134,11 +134,11 @@ ini_set('default_charset', 'UTF-8');
 		$mail->Subject = "Non mainsnaks using P2397";
 		$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
 		foreach ($nonMainSnakMail as $key => $value) {
-		    $bodytable.= "<tr>\r\n<td>" . $value['item'] . "</td>";
-		    $bodytable.="<td>" . $value['type'] . "</td>";
-		    $bodytable.="<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+		    $bodytable .= "<tr>\r\n<td>" . $value['item'] . "</td>";
+		    $bodytable .= "<td>" . $value['type'] . "</td>";
+		    $bodytable .= "<td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 		}
-		$bodytable.="</tbody>\r\n</table>";
+		$bodytable .= "</tbody>\r\n</table>";
 		$mail->Body = '<!--' . count($nonMainSnakMail) . '-->' . $bodytable;
 		if (!$mail->send()) {
 		    echo 'Message could not be sent.';
@@ -233,7 +233,7 @@ ini_set('default_charset', 'UTF-8');
 			    $services->newRevisionSaver()->save($revision, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
 			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t\"" . $e->getMessage()."\"");
+			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t\"" . $e->getMessage() . "\"");
 			    continue;
 			}
 		    } elseif ($channelid == '') {
@@ -246,20 +246,16 @@ ini_set('default_charset', 'UTF-8');
 			try {
 			    $removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
 			} catch (Mediawiki\Api\UsageException $e) {
-			    if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
-				$removedStatement = $services->newStatementRemover()->remove($guid, $editinfo);
-			    } else {
-				$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
-				logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . str_replace("\n", " ", $e->getApiResult())."\r\n");
-				continue;
-			    }
+			    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+			    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\t" . str_replace("\r\n", " ", $e->getApiResult()));
+			    continue;
 			}
 			$services->newRevisionSaver()->save($revision, $editinfo);
 			$channelid = 'novalue';
 		    }
 		    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
 		    echo "Updating <a href=\"http://www.wikidata.org/wiki/$qid\">$qid</a> succeeded.<br>\r\n";
-		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
+		    logytc(date("Y-m-d H:i T") . "\t$qid\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded");
 		}
 		if (count($nonMainSnak) > 0) {
 		    logNonMainSnakMail($nonMainSnak);
