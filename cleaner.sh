@@ -9,4 +9,4 @@ HOME=/data/project/ytcleaner
 
 cd $HOME/log
 content=$(wget -O - -a $HOME/log/cleaner.log "http://tools.wmflabs.org/ytcleaner/invokecleaner.php" --user-agent="Mbchbot/0.1" 2>&1)
-echo $content | mail -s "$(echo -e "YTcleaner cron\nContent-Type: text/html;charset=utf-8")" mbch331.wikipedia@gmail.com
+echo -e "Subject: YTcleaner cron\nContent-Type: text/html;charset=utf-8\n\n$content" | /usr/sbin/exim -odf -i mbch331.wikipedia@gmail.com
