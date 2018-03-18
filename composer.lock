@@ -450,6 +450,7 @@
             "keywords": [
                 "promise"
             ],
+            "time": "2016-12-20T10:07:11+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
@@ -688,6 +689,7 @@
                 "psr",
                 "psr-3"
             ],
+            "time": "2016-10-10T12:19:37+00:00"
         },
         {
             "name": "serialization/serialization",
