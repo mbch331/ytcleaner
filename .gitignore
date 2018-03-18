@@ -11,5 +11,5 @@ log/*
 !log/.gitkeep
 cleaner.*
 !cleaner.sh
-composer.lock
 replica.my.cnf
+/public_html/includes/accountdata.inc
