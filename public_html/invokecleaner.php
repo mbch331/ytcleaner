@@ -12,11 +12,14 @@ require_once( __DIR__ . "/../vendor/autoload.php" );
 $log = new Log();
 $external = new External();
 
-
 $nonMainSnak = []; //Empty array for adding non mainsnakdata
 $nonMainSnakCounter = 0; //Start with 0;
 
-$data = $external->fetchData();
+$file=fopen('../includes/ytquery.sparql', 'r');
+$query = fread($file,filesize('../includes/ytquery.sparql'));
+fclose($file);
+
+$data = $external->fetchData($query);
 if (count($data) == 0) {
     echo "Geen resultaten";
 } else {

@@ -91,50 +91,22 @@ class External {
 
     /**
      *
+     * @param atring $query The query to be executed
      * @return string Return the fetched data as a json
      */
-    function checkWikidata() {
-	$query = urlencode('SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
-  {
-    ?item p:P2397 ?statement0.
-    ?statement0 ps:P2397 ?value.
-    BIND("mainsnak" AS ?snak)
-    BIND(?statement0 as ?YouTubeEntity)
-  }
-  UNION
-  {
-    ?statement1 pq:P2397 ?value.
-    ?item ?p1 ?statement1.
-    ?prop1 wikibase:claim ?p1.
-    BIND("qualifier" AS ?snak)
-    BIND(?statement1 as ?YouTubeEntity)
-  }
-  UNION
-  {
-    ?ref pr:P2397 ?value.
-    ?statement2 prov:wasDerivedFrom ?ref.
-    ?item ?p2 ?statement2.
-    ?prop2 wikibase:claim ?p2.
-    BIND("reference" AS ?snak)
-    BIND(?statement2 as ?YouTubeEntity)
-  }
-  BIND(REGEX(STR(?value), "^(UC([A-Za-z0-9_-]){22})$") AS ?regexresult)
-  BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
-  BIND(?value as ?YouTube)
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
-  FILTER(?result = "fail")
-}
-#TOOL:YTCleaner');
+    function checkWikidata($query='') {
+	$query = urlencode($query);
 	return $this->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json", TRUE);
     }
 
     /**
      * Fetch data from Wikidata and return it as an array
      *
+     * @param string $query The query to be executed
      * @return array $data Part of the decoded json as an array
      */
-    function fetchData() {
-	$dataWikidata = json_decode($this->checkWikidata(), true);
+    function fetchData($query='') {
+	$dataWikidata = json_decode($this->checkWikidata($query), true);
 	$data = $dataWikidata['results']['bindings'];
 	return $data;
     }
