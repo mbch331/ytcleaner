@@ -15,8 +15,8 @@ $external = new External();
 $nonMainSnak = []; //Empty array for adding non mainsnakdata
 $nonMainSnakCounter = 0; //Start with 0;
 
-$file=fopen('includes/ytquery.sparql', 'r');
-$query = fread($file,filesize('includes/ytquery.sparql'));
+$file = fopen('includes/ytquery.sparql', 'r');
+$query = fread($file, filesize('includes/ytquery.sparql'));
 fclose($file);
 
 $data = $external->fetchData($query);

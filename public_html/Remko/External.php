@@ -58,12 +58,14 @@ class External {
 	if (isset($data) && gettype($data) == "string") {
 	    return $data;
 	} else {
-	    echo "$url";
-	    die();
-	    if (curl_errno($ch) == 3) {
-		trigger_error(curl_error($ch) . ": $url");
+	    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {
+		return "";
+	    } else {
+		if (curl_errno($ch) == 3) {
+		    trigger_error(curl_error($ch) . ": $url");
+		}
+		trigger_error(curl_error($ch));
 	    }
-	    trigger_error(curl_error($ch));
 	}
 	if ($close) {
 	    curl_close($ch);
@@ -94,7 +96,7 @@ class External {
      * @param atring $query The query to be executed
      * @return string Return the fetched data as a json
      */
-    function checkWikidata($query='') {
+    function checkWikidata($query = '') {
 	$query = urlencode($query);
 	return $this->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json", TRUE);
     }
@@ -105,7 +107,7 @@ class External {
      * @param string $query The query to be executed
      * @return array $data Part of the decoded json as an array
      */
-    function fetchData($query='') {
+    function fetchData($query = '') {
 	$dataWikidata = json_decode($this->checkWikidata($query), true);
 	$data = $dataWikidata['results']['bindings'];
 	return $data;

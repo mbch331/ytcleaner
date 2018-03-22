@@ -53,7 +53,7 @@ class DataHandler {
      * @return string channel id if found or else empty string
      */
     function parseytdata($ytid = "", $external) {
-	$ytmatch = preg_match("/UC[a-zA-Z0-9_-]{22}/", $ytid, $ytchannel);
+	$ytmatch = preg_match("/UC[-_A-Za-z0-9]{21}[AQgw]/", $ytid, $ytchannel);
 	if ($ytmatch != 0) { //Channel id already present in link
 	    $this->channelid = $ytchannel[0];
 	} else {
@@ -84,9 +84,13 @@ class DataHandler {
 	libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
 	$doc->loadHTML($ytpage);
 	$metas = $doc->getElementsByTagName('meta');
-	foreach ($metas as $meta) {
-	    if ($meta->getAttribute('itemprop') == 'channelId') {
-		$this->channelid = $meta->getAttribute('content');
+	if (gettype($metas) !== 'array') {
+	    $this->channelid = '';
+	} else {
+	    foreach ($metas as $meta) {
+		if ($meta->getAttribute('itemprop') == 'channelId') {
+		    $this->channelid = $meta->getAttribute('content');
+		}
 	    }
 	}
 	libxml_use_internal_errors(false); //Back to normal state
