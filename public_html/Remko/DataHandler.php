@@ -84,7 +84,7 @@ class DataHandler {
 	libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
 	$doc->loadHTML($ytpage);
 	$metas = $doc->getElementsByTagName('meta');
-	if (gettype($metas) !== 'array') {
+	if (gettype($metas) !== 'object') {
 	    $this->channelid = '';
 	} else {
 	    foreach ($metas as $meta) {
