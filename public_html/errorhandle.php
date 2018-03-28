@@ -16,7 +16,7 @@ function Error_Handle($level, $message, $file, $line) {
 	$err_msg .= "MySQL-fouten: ".mysql_error()."\r\n";
     }
     $err_msg .= "-------------------------------------------------------------------------------";
-    $err_msg .= "\r\nRA: " . $_SERVER['REMOTE_ADDR'] . "\r\nREF: ".isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER']:'';
+    $err_msg .= "\r\nRA: " . $_SERVER['REMOTE_ADDR'] . "\r\nREF: ";
     $err_msg .= "\r\nUA: " . $_SERVER['HTTP_USER_AGENT'] . "\r\nSS: " . $_SERVER['SERVER_SOFTWARE'] . "\r\nHOST " . $_SERVER['HTTP_HOST'] . "\r\n";
     $err_msg .= "-------------------------------------------------------------------------------\r\n";
     error_log($err_msg, 1, 'remko@remkodekeijzer.nl', $header);
