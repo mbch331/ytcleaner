@@ -163,13 +163,13 @@ class DataHandler {
      * @return MwUsageExpception|NULL Error if any
      */
     protected function removeStatement($revision, $guid, $origin, $channelid) {
+	$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
 	try {
 	    $removedStatement = $this->services->newStatementRemover()->remove($guid, $this->editinfo);
 	} catch (MwUsageException $e) {
 	    if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
 		$removedStatement = $this->services->newStatementRemover()->remove($guid, $this->editinfo);
 	    } else {
-		$qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
 		$log = new Log();
 		$log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
 	    }
