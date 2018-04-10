@@ -62,7 +62,7 @@ class Log {
 	$mail->Subject = "Non mainsnaks using P2397";
 	$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
 	foreach ($nonMainSnakMail as $value) {
-	    $bodytable .= "<tr>\r\n<td><a href=\"http://www.wikidata.org/wiki/Special:Entity/" . $value['item'] . "\">". $value['item'] ."</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+	    $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">". $value['item'] ."</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 	}
 	$bodytable .= "</tbody>\r\n</table>";
 	$mail->Body = '<!--' . count($nonMainSnakMail) . '-->' . $bodytable;
