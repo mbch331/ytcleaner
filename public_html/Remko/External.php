@@ -61,10 +61,7 @@ class External {
 	    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {
 		return "";
 	    } else {
-		if (curl_errno($ch) == 3) {
-		    trigger_error(curl_error($ch) . ": $url");
-		}
-		trigger_error(curl_error($ch));
+		trigger_error(curl_error($ch) . ": $url");
 	    }
 	}
 	if ($close) {
