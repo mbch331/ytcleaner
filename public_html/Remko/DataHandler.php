@@ -59,7 +59,7 @@ class DataHandler {
 	} else {
 	    $linkCheck = preg_match("/http(s)?\:\/\/(www\.)?youtube\.com\/(channel\/|user\/|c\/)?/i", $ytid);
 	    if ($linkCheck == 0) {
-		$ytid = 'http://www.youtube.com/' . $ytid; //Turn it into an URL
+		$ytid = 'http://www.youtube.com/' . urlencode($ytid); //Turn it into an URL
 	    }
 	    $ytpage = $external->invokeURL($ytid, TRUE, 0, TRUE, "", TRUE, TRUE);
 	    $this->channelid = '""';
