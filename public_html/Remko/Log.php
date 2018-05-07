@@ -62,10 +62,10 @@ class Log {
 	$mail->Subject = "Non mainsnaks using P2397";
 	$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
 	foreach ($nonMainSnakMail as $value) {
-	    $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">". $value['item'] ."</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+	    $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" . $value['item'] . "</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 	}
 	$bodytable .= "</tbody>\r\n</table>";
-	$mail->Body = '<!--' . count($nonMainSnakMail) . '-->' . $bodytable;
+	$mail->Body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body><!--' . count($nonMainSnakMail) . '-->' . $bodytable . '</body></html>';
 	if (!$mail->send()) {
 	    echo 'Message could not be sent.';
 	    echo 'Mailer Error: ' . $mail->ErrorInfo;
