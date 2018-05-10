@@ -74,4 +74,23 @@ class Log {
 	}
     }
 
+    function logResult($bodytext) {
+	$mail = new PHPMailer;
+	$mail->SMTPDebug = 2;
+	$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
+	$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+	$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
+	$mail->isHTML(true);
+	$mail->CharSet = 'utf-8';
+	$mail->Subject = "Non mainsnaks using P2397";
+
+	$mail->Body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>' . $bodytext . '</body></html>';
+	if (!$mail->send()) {
+	    echo 'Message could not be sent.';
+	    echo 'Mailer Error: ' . $mail->ErrorInfo;
+	} else {
+	    echo 'Message has been sent';
+	}
+    }
+
 }
