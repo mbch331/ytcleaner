@@ -13,3 +13,4 @@ cleaner.*
 !cleaner.sh
 replica.my.cnf
 /public_html/includes/accountdata.inc
+.lesshst
