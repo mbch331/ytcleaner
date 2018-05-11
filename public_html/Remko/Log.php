@@ -65,7 +65,8 @@ class Log {
 	    $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" . $value['item'] . "</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
 	}
 	$bodytable .= "</tbody>\r\n</table>";
-	$mail->Body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body><!--' . count($nonMainSnakMail) . '-->' . $bodytable . '</body></html>';
+	$body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body><!--' . count($nonMainSnakMail) . '-->' . $bodytable . '</body></html>';
+	$mail->msgHTML($body);
 	if (!$mail->send()) {
 	    echo 'Message could not be sent.';
 	    echo 'Mailer Error: ' . $mail->ErrorInfo;
@@ -84,7 +85,8 @@ class Log {
 	$mail->CharSet = 'utf-8';
 	$mail->Subject = "YTCleaner result log";
 
-	$mail->Body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>' . $bodytext . '</body></html>';
+	$body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>' . $bodytext . '</body></html>';
+	$mail->msgHTML($body);
 	if (!$mail->send()) {
 	    echo 'Message could not be sent.';
 	    echo 'Mailer Error: ' . $mail->ErrorInfo;
