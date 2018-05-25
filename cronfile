@@ -1,1 +1,1 @@
-0 12,0 * * * qsub $HOME/cleaner.sh -m n
+0 12,0 * * * jsub -once $HOME/cleaner.sh
