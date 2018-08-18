@@ -55,11 +55,8 @@ if (count($data) == 0) {
 	$resultbody .= "Found one or more P2397 links as reference and/or qualifier.";
     }
 }
-?>
-<?php
 
 if ((count($data) - count($nonMainSnak)) > 0) {
     $resultbody .= "<p>Finished updating</p>";
 }
 $log->logResult($resultbody);
-?>
