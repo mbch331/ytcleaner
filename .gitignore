@@ -14,3 +14,5 @@ cleaner.*
 replica.my.cnf
 /public_html/includes/accountdata.inc
 .lesshst
+cron-1.err
+cron-1.out
