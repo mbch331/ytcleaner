@@ -56,7 +56,7 @@ if (count($data) == 0) {
     }
 }
 
-if ((count($data) - count($nonMainSnak)) > 0) {
+if (count($data) > 0) {
     $resultbody .= "<p>Finished updating</p>";
 }
 $log->logResult($resultbody);
