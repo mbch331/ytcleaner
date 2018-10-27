@@ -223,7 +223,7 @@ class DataHandler {
      */
     public function fetchData($query = '') {
 	var_dump($this->external);
-	$dataWikidata = json_decode($this->external->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query='.urlencode($query).'&format=json", TRUE), true);
+	$dataWikidata = json_decode($this->external->invokeURL('https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=' . urlencode($query) . '&format=json', TRUE), true);
 	$data = $dataWikidata['results']['bindings'];
 	return $data;
     }
