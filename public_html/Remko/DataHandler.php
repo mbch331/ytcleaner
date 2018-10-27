@@ -33,6 +33,7 @@ use Wikibase\Api\WikibaseFactory;
 use Wikibase\DataModel\Entity\PropertyId;
 use Wikibase\DataModel\Snak\PropertyValueSnak;
 use Wikibase\DataModel\Statement\Statement;
+use Remko\External;
 
 /**
  * Description of DataHandler
@@ -43,16 +44,27 @@ class DataHandler {
 
     protected $channelid;
     protected $services;
-    private $editinfo;
+    protected $editinfo;
+    protected $external;
+    protected $log;
+    protected $domdocument;
+
+    public function _construct() {
+	$this->external = new External();
+	$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
+	$this->log = new Log();
+	$this->domdocument = new DOMDocument();
+	libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
+    }
 
     /**
      * Parse the YouTube data and try to get a channel id out of it
      *
      * @param string $ytid
-     * @param External External
      * @return string channel id if found or else empty string
      */
-    function parseytdata($ytid = "", $external) {
+    public function parseytdata($ytid = "") {
+	$ytchannel = [];
 	$ytmatch = preg_match("/UC[-_A-Za-z0-9]{21}[AQgw]/", $ytid, $ytchannel);
 	if ($ytmatch != 0) { //Channel id already present in link
 	    $this->channelid = $ytchannel[0];
@@ -61,7 +73,7 @@ class DataHandler {
 	    if ($linkCheck == 0) {
 		$ytid = 'http://www.youtube.com/' . urlencode($ytid); //Turn it into an URL
 	    }
-	    $ytpage = $external->invokeURL($ytid, TRUE, 0, TRUE, "", TRUE, TRUE);
+	    $ytpage = $this->external->invokeURL($ytid, TRUE, 0, TRUE, "", TRUE, TRUE);
 	    $this->channelid = '""';
 	    if ($ytpage != '') {
 		$this->getChannelIdFromMetadata($ytpage);
@@ -80,10 +92,7 @@ class DataHandler {
      * @return void
      */
     protected function getChannelIdFromMetadata($ytpage) {
-	$doc = new DOMDocument();
-	libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
-	$doc->loadHTML($ytpage);
-	$metas = $doc->getElementsByTagName('meta');
+	$metas = $this->domdocument->loadHTML($ytpage)->getElementsByTagName('meta');
 	if (gettype($metas) !== 'object') {
 	    $this->channelid = '';
 	} else {
@@ -93,7 +102,6 @@ class DataHandler {
 		}
 	    }
 	}
-	libxml_use_internal_errors(false); //Back to normal state
     }
 
     /**
@@ -102,7 +110,7 @@ class DataHandler {
      * @param string $entity Full entity URL
      * @return string Parsed QID from the entity URL
      */
-    function getQidFromEntity($entity) {
+    public function getQidFromEntity($entity) {
 	return str_replace('http://www.wikidata.org/entity/', '', $entity);
     }
 
@@ -118,15 +126,14 @@ class DataHandler {
      * @param string $type
      * @return MwUsageExpception|NULL Error if any
      */
-    function updateWikidata($editinfo, $qid, $guid, $channelid, $origin, $type = 'update') {
+    public function updateWikidata($editinfo, $qid, $guid, $channelid, $origin, $type = 'update') {
 	global $wduser, $wdpass;
 	require_once( __DIR__ . '/../includes/accountdata.inc');
 	$dataValueClasses = ['unknown' => 'DataValues\UnknownValue', 'string' => 'DataValues\StringValue'];
 	$this->editinfo = $editinfo;
-	$api = new MediawikiApi("https://www.wikidata.org/w/api.php");
-	$api->login(new ApiUser($wduser, $wdpass));
+	$this->api->login(new ApiUser($wduser, $wdpass));
 	$this->services = new WikibaseFactory(
-		$api, new DataValueDeserializer($dataValueClasses), new DataValueSerializer()
+		$this->api, new DataValueDeserializer($dataValueClasses), new DataValueSerializer()
 	);
 	$revision = $this->services->newRevisionGetter()->getFromId($qid);
 	$item = $revision->getContent()->getData();
@@ -170,8 +177,8 @@ class DataHandler {
 	    if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
 		$removedStatement = $this->services->newStatementRemover()->remove($guid, $this->editinfo);
 	    } else {
-		$log = new Log();
-		$log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
+		$this->log = new Log();
+		$this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
 	    }
 	}
 	return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
@@ -192,10 +199,67 @@ class DataHandler {
 	    return;
 	} catch (MwUsageException $e) {
 	    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
-	    $log = new Log();
-	    $log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
+	    $this->log = new Log();
+	    $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
 	    return $e;
 	}
     }
 
+    /**
+     * Fetch data from Wikidata and return it as an array
+     *
+     * @param string $query The query to be executed
+     * @return array $data Part of the decoded json as an array
+     */
+    public function fetchData($query = '') {
+	$dataWikidata = json_decode($this->external->checkWikidata($this->external->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query='.urlencode($query).'&format=json", TRUE)), true);
+	$data = $dataWikidata['results']['bindings'];
+	return $data;
+    }
+
+    public function parseData($query) {
+	$data = $this->fetchData($query);
+	$resultbody = '';
+	$nonMainSnakCounter = 0;
+	if (count($data) == 0) {
+	    return "<p>Geen resultaten</p>";
+	} else {
+	    for ($i = 0; $i < count($data); $i++) {
+		$id = $this->getQidFromEntity($data[$i]['item']['value']);
+		$channelid = $this->parseytdata($data[$i]['YouTube']['value']);
+		if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
+		    $nonMainSnak[$nonMainSnakCounter]['item'] = $data[$i]['item']['value'];
+		    $nonMainSnak[$nonMainSnakCounter]['value'] = $channelid;
+		    $nonMainSnak[$nonMainSnakCounter]['type'] = $data[$i]['snak']['value'];
+		    $nonMainSnakCounter++;
+		    continue;
+		}
+		$guid = preg_replace("/Q(\d+)-/i", "Q$1\$", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
+		if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
+		    $editinfo = new EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]', $minor = false, $bot = true);
+		    if (gettype($this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'update')) == 'object') {
+			continue;
+		    }
+		} elseif ($channelid == '') {
+		    $editinfo = new EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]', $minor = false, $bot = true);
+		    if (gettype($this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'remove')) == 'object') {
+			continue;
+		    }
+		}
+		$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
+		$this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
+	    }
+	    if (count($nonMainSnak) > 0) {
+		$this->log->logNonMainSnakMail($nonMainSnak);
+		$resultbody .= "Found one or more P2397 links as reference and/or qualifier.";
+	    }
+	}
+
+	if ((count($data) - count($nonMainSnak)) > 0) {
+	    $resultbody .= "<p>Finished updating</p>";
+	}
+	return $resultbody;
+    }
+
 }
+

@@ -88,26 +88,5 @@ class External {
 	return $returntext;
     }
 
-    /**
-     *
-     * @param atring $query The query to be executed
-     * @return string Return the fetched data as a json
-     */
-    function checkWikidata($query = '') {
-	$query = urlencode($query);
-	return $this->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=$query&format=json", TRUE);
-    }
-
-    /**
-     * Fetch data from Wikidata and return it as an array
-     *
-     * @param string $query The query to be executed
-     * @return array $data Part of the decoded json as an array
-     */
-    function fetchData($query = '') {
-	$dataWikidata = json_decode($this->checkWikidata($query), true);
-	$data = $dataWikidata['results']['bindings'];
-	return $data;
-    }
-
 }
+
