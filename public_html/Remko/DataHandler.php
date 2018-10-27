@@ -49,6 +49,17 @@ class DataHandler {
     protected $log;
     protected $domdocument;
 
+    /*
+     * Constructor
+     *
+     * @var External external
+     * @var MediaWikiApi api Wikidata Api connection
+     * @var Log log Logmodule
+     * @var Domdocument domdocument XML Domdocument
+     * @return void
+     *
+     */
+
     public function _construct() {
 	$this->external = new External();
 	$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
@@ -69,18 +80,17 @@ class DataHandler {
 	if ($ytmatch != 0) { //Channel id already present in link
 	    $this->channelid = $ytchannel[0];
 	} else {
-	    $linkCheck = preg_match("/http(s)?\:\/\/(www\.)?youtube\.com\/(channel\/|user\/|c\/)?/i", $ytid);
+	    $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/(?:channel\/|user\/|c\/)?/i", $ytid);
 	    if ($linkCheck == 0) {
 		$ytid = 'http://www.youtube.com/' . urlencode($ytid); //Turn it into an URL
 	    }
-	    $ytpage = $this->external->invokeURL($ytid, TRUE, 0, TRUE, "", TRUE, TRUE);
+	    $ytpage = $this->external->invokeURL($ytid);
 	    $this->channelid = '""';
 	    if ($ytpage != '') {
 		$this->getChannelIdFromMetadata($ytpage);
 	    } else {
 		$this->channelid = '';
 	    }
-	    libxml_use_internal_errors(false); //Back to normal state
 	}
 	return $this->channelid;
     }
@@ -111,7 +121,7 @@ class DataHandler {
      * @return string Parsed QID from the entity URL
      */
     public function getQidFromEntity($entity) {
-	return str_replace('http://www.wikidata.org/entity/', '', $entity);
+	return preg_replace('/https?:\/\/www\.wikidata\.org\/entity\//i', '', $entity);
     }
 
     /**
@@ -119,11 +129,11 @@ class DataHandler {
      * @global string $wduser Username for Wikidata api
      * @global string $wdpass Password for Wikidata api
      * @param EditInfo $editinfo
-     * @param string $qid
-     * @param string $guid
-     * @param string $channelid
-     * @param string $origin
-     * @param string $type
+     * @param string $qid Entity id for Wikidata
+     * @param string $guid Guid: Specific revision of a property of an entity
+     * @param string $channelid YouTube channel id
+     * @param string $origin Original value
+     * @param string $type What to do: update or remove
      * @return MwUsageExpception|NULL Error if any
      */
     public function updateWikidata($editinfo, $qid, $guid, $channelid, $origin, $type = 'update') {

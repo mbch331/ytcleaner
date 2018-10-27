@@ -38,7 +38,7 @@ class External {
      * @param string $follow Does curl need to follow redirects?
      * @return string The transferred data if requested
      */
-    function invokeURL($url, $trans = FALSE, $post = 0, $close = TRUE, $postdata = "", $error = false, $follow = false) {
+    function invokeURL($url, $trans = TRUE, $post = 0, $close = TRUE, $postdata = "", $error = TRUE, $follow = TRUE) {
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $url);
 	curl_setopt($ch, CURLOPT_HEADER, 0);
