@@ -102,7 +102,8 @@ class DataHandler {
      * @return void
      */
     protected function getChannelIdFromMetadata($ytpage) {
-	$metas = $this->domdocument->loadHTML($ytpage)->getElementsByTagName('meta');
+	$this->domdocument->loadHTML($ytpage);
+	$metas = $this->domdocument->getElementsByTagName('meta');
 	if (gettype($metas) !== 'object') {
 	    $this->channelid = '';
 	} else {
@@ -222,7 +223,6 @@ class DataHandler {
      * @return array $data Part of the decoded json as an array
      */
     public function fetchData($query = '') {
-	var_dump($this->external);
 	$dataWikidata = json_decode($this->external->invokeURL('https://query.wikidata.org/bigdata/namespace/wdq/sparql?query=' . urlencode($query) . '&format=json', TRUE), true);
 	$data = $dataWikidata['results']['bindings'];
 	return $data;
@@ -232,6 +232,7 @@ class DataHandler {
 	$data = $this->fetchData($query);
 	$resultbody = '';
 	$nonMainSnakCounter = 0;
+	$nonMainSnak = [];
 	if (count($data) == 0) {
 	    return "<p>Geen resultaten</p>";
 	} else {
