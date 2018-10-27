@@ -60,7 +60,7 @@ class DataHandler {
      *
      */
 
-    public function _construct() {
+    public function __construct() {
 	$this->external = new External();
 	$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
 	$this->log = new Log();
@@ -222,6 +222,7 @@ class DataHandler {
      * @return array $data Part of the decoded json as an array
      */
     public function fetchData($query = '') {
+	var_dump($this->external);
 	$dataWikidata = json_decode($this->external->checkWikidata($this->external->invokeURL("https://query.wikidata.org/bigdata/namespace/wdq/sparql?query='.urlencode($query).'&format=json", TRUE)), true);
 	$data = $dataWikidata['results']['bindings'];
 	return $data;
