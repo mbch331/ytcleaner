@@ -211,7 +211,7 @@ class DataHandler {
 	} catch (MwUsageException $e) {
 	    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
 	    $this->log = new Log();
-	    $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
+	    $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage()) . PHP_EOL;
 	    return $e;
 	}
     }
