@@ -62,7 +62,7 @@ class DataHandler {
 
     public function __construct() {
 	$this->external = new External();
-	$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
+	//$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
 	$this->log = new Log();
 	$this->domdocument = new DOMDocument();
 	libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
@@ -140,6 +140,7 @@ class DataHandler {
     public function updateWikidata($editinfo, $qid, $guid, $channelid, $origin, $type = 'update') {
 	global $wduser, $wdpass;
 	require_once( __DIR__ . '/../includes/accountdata.inc');
+	$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
 	$dataValueClasses = ['unknown' => 'DataValues\UnknownValue', 'string' => 'DataValues\StringValue'];
 	$this->editinfo = $editinfo;
 	$this->api->login(new ApiUser($wduser, $wdpass));
