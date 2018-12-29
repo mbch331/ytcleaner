@@ -166,7 +166,7 @@ class DataHandler {
      * @param string $origin
      * @param string $guid
      * @param string $qid
-     * @return MwUsageExpception|NULL Error if any
+     * @return MwUsageException|NULL Error if any
      */
     protected function updateStatement($mainStatement, $channelid, $revision, $origin, $guid, $qid) {
 	$mainStatement->setMainSnak(new PropertyValueSnak(PropertyId::newFromNumber(2397), new StringValue($channelid)));
@@ -203,7 +203,7 @@ class DataHandler {
      * @param string $origin
      * @param string $channelid
      * @param string $guid
-     * @return MwUsageExpception|NULL Error if any
+     * @return MwUsageException|NULL Error if any
      */
     protected function saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid) {
 	try {
