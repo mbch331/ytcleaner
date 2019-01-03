@@ -1,4 +1,4 @@
-#!bin/bash
+#!/bin/bash
 HOME=/data/project/ytcleaner
 #$ -N cron-tools.ytcleaner-1
 #$ -M mbch331.wikipedia@gmail.com
