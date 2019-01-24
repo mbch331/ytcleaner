@@ -152,10 +152,8 @@ class DataHandler {
 	$statementList = $item->getStatements();
 	$statement = $statementList->getByPropertyId(PropertyId::newFromNumber(2397));
 	$mainStatement = $statement->getFirstStatementWithGuid($guid);
-	$type == 'update' ? $this->updateStatement($mainStatement, $channelid, $revision, $origin, $guid, $qid) : $this->removeStatement($revision, $guid, $origin, $channelid);
-	if (gettype($type) == 'object') {
-	    return $type;
-	}
+	$type == 'update' ? $resultToReturn = $this->updateStatement($mainStatement, $channelid, $revision, $origin, $guid, $qid) : $resultToReturn = $this->removeStatement($revision, $guid, $origin, $channelid);
+	return $resultToReturn;
     }
 
     /**
@@ -170,7 +168,8 @@ class DataHandler {
      */
     protected function updateStatement($mainStatement, $channelid, $revision, $origin, $guid, $qid) {
 	$mainStatement->setMainSnak(new PropertyValueSnak(PropertyId::newFromNumber(2397), new StringValue($channelid)));
-	return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
+	$return = $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
+	return $return;
     }
 
     /**
@@ -250,16 +249,21 @@ class DataHandler {
 		$guid = preg_replace("/Q(\d+)-/i", "Q$1\$", str_replace('http://www.wikidata.org/entity/statement/', '', $data[$i]['YouTubeEntity']['value']));
 		if ($channelid != '' && $channelid != $data[$i]['YouTube']['value']) {
 		    $editinfo = new EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]', $minor = false, $bot = true);
-		    if (gettype($this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'update')) == 'object') {
-			continue;
+		    $updateResult = $this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'update');
+		    if (gettype($updateResult) == 'object') {
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed.</p>";
+		    } else {
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
 		    }
 		} elseif ($channelid == '') {
 		    $editinfo = new EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]', $minor = false, $bot = true);
-		    if (gettype($this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'remove')) == 'object') {
-			continue;
+		    $updateResult = $this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'remove');
+		    if (gettype($updateResult) == 'object') {
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed.</p>";
+		    } else {
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
 		    }
 		}
-		$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
 		$this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] . "\t$channelid\tSucceeded\r\n");
 	    }
 	    if (count($nonMainSnak) > 0) {
@@ -275,4 +279,3 @@ class DataHandler {
     }
 
 }
-
