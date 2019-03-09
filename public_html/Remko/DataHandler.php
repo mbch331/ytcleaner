@@ -251,7 +251,7 @@ class DataHandler {
 		    $editinfo = new EditInfo($summary = 'Fixing invalid value for [[Property:P2397|P2397]]', $minor = false, $bot = true);
 		    $updateResult = $this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'update');
 		    if (gettype($updateResult) == 'object') {
-			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'.$updateResult->getMessage().'.</p>";
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'.$updateResult->getRawMessage().'.</p>";
 		    } else {
 			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
 		    }
@@ -259,7 +259,7 @@ class DataHandler {
 		    $editinfo = new EditInfo($summary = 'Removing unfixable value from [[Property:P2397|P2397]]', $minor = false, $bot = true);
 		    $updateResult = $this->updateWikidata($editinfo, $id, $guid, $channelid, $data[$i]['YouTube']['value'], 'remove');
 		    if (gettype($updateResult) == 'object') {
-			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'.$updateResult->getMessage().'.</p>";
+			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'.$updateResult->getRawMessage().'.</p>";
 		    } else {
 			$resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> succeeded.</p>";
 		    }
