@@ -270,15 +270,14 @@ class DataHandler {
 	    }
 	    if (count($nonMainSnak) > 0) {
 		$this->log->logNonMainSnakMail($nonMainSnak);
-		$resultbody .= "Found one or more P2397 links as reference and/or qualifier.";
+		$resultbody .= "<p?Found one or more P2397 links as reference and/or qualifier.</p>";
 	    }
 	}
 
-	if ((count($data) - count($nonMainSnak)) > 0) {
+	if (count($data) > 0) {
 	    $resultbody .= "<p>Finished updating</p>";
 	}
 	return $resultbody;
     }
 
 }
-
