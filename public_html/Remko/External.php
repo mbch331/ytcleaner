@@ -44,7 +44,7 @@ class External {
 	curl_setopt($ch, CURLOPT_HEADER, 0);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
 	curl_setopt($ch, CURLOPT_POST, $post);
-	curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1');
+	curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1 (https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com) PHP/'.PHP_VERSION);
 	curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
 	curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
 	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
