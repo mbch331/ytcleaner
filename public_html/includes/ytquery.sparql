@@ -25,7 +25,6 @@ SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
   BIND(REGEX(STR(?value), "^UC[-_A-Za-z0-9]{21}[AQgw]$") AS ?regexresult)
   BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
   BIND(?value as ?YouTube)
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
   FILTER(?result = "fail")
 }
 #TOOL:YTCleaner

@@ -28,12 +28,12 @@ use Mediawiki\Api\MediawikiApi;
 use Mediawiki\Api\UsageException as MwUsageException;
 use Mediawiki\DataModel\EditInfo;
 use Mediawiki\DataModel\Revision;
+use Remko\External;
 use Remko\Log;
 use Wikibase\Api\WikibaseFactory;
 use Wikibase\DataModel\Entity\PropertyId;
 use Wikibase\DataModel\Snak\PropertyValueSnak;
 use Wikibase\DataModel\Statement\Statement;
-use Remko\External;
 
 /**
  * Description of DataHandler
@@ -79,6 +79,8 @@ class DataHandler {
 	$ytmatch = preg_match("/UC[-_A-Za-z0-9]{21}[AQgw]/", $ytid, $ytchannel);
 	if ($ytmatch != 0) { //Channel id already present in link
 	    $this->channelid = $ytchannel[0];
+	} elseif (preg_match("/https?:\/\/(?:www\.)?youtube\.com\/watch\//i", $ytid) != 0) {
+	    $this->channelid = ''; //Video instead of channel
 	} else {
 	    $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/(?:channel\/|user\/|c\/)?/i", $ytid);
 	    if ($linkCheck == 0) {
@@ -192,7 +194,7 @@ class DataHandler {
 		$this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
 	    }
 	}
-	return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
+	return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid, true);
     }
 
     /**
@@ -202,11 +204,12 @@ class DataHandler {
      * @param string $origin
      * @param string $channelid
      * @param string $guid
+     * #param boolean|null $clean
      * @return MwUsageException|NULL Error if any
      */
-    protected function saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid) {
+    protected function saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid, $clean = null) {
 	try {
-	    $this->services->newRevisionSaver()->save($revision, $this->editinfo);
+	    $this->services->newRevisionSaver()->save($revision, $this->editinfo, $clean);
 	    return;
 	} catch (MwUsageException $e) {
 	    $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
