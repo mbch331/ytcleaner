@@ -24,7 +24,8 @@ namespace Remko;
  *
  * @author Remko
  */
-class External {
+class External
+{
 
     /**
      * Fetch a URL using CURL and return the results
@@ -38,35 +39,45 @@ class External {
      * @param string $follow Does curl need to follow redirects?
      * @return string The transferred data if requested
      */
-    function invokeURL($url, $trans = TRUE, $post = 0, $close = TRUE, $postdata = "", $error = TRUE, $follow = TRUE) {
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $url);
-	curl_setopt($ch, CURLOPT_HEADER, 0);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
-	curl_setopt($ch, CURLOPT_POST, $post);
-	curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1 (https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com) PHP/'.PHP_VERSION);
-	curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
-	curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
-	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
-	curl_setopt($ch, CURLOPT_FAILONERROR, $error);
-	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $follow);
-	curl_getinfo($ch);
-	if ($post == 1) {
-	    curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
-	}
-	$data = curl_exec($ch);
-	if (isset($data) && gettype($data) == "string") {
-	    return $data;
-	} else {
-	    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {
-		return "";
-	    } else {
-		trigger_error(curl_error($ch) . ": $url");
-	    }
-	}
-	if ($close) {
-	    curl_close($ch);
-	}
+    public function invokeURL(
+        $url,
+        $trans = true,
+        $post = 0,
+        $close = true,
+        $postdata = "",
+        $error = true,
+        $follow = true
+    ) {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_HEADER, 0);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
+        curl_setopt($ch, CURLOPT_POST, $post);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1 '
+        . '(https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com)'
+        . ' PHP/' . PHP_VERSION);
+        curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
+        curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_FAILONERROR, $error);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $follow);
+        curl_getinfo($ch);
+        if ($post == 1) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
+        }
+        $data = curl_exec($ch);
+        if (isset($data) && gettype($data) == "string") {
+            return $data;
+        } else {
+            if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {
+                return "";
+            } else {
+                trigger_error(curl_error($ch) . ": $url");
+            }
+        }
+        if ($close) {
+            curl_close($ch);
+        }
     }
 
     /**
@@ -76,17 +87,17 @@ class External {
      * @param string $key
      * @return string
      */
-    function checkYouTube($userid, &$key) {
-	$url = "https://www.googleapis.com/youtube/v3/channels?part=id&forUsername=$userid&fields=items%2Fid&key=$key";
-	$jsonres = $this->invokeURL($url, TRUE);
-	$jsondata = (json_decode($jsonres, true));
-	if (isset($jsondata['items'][0]['id'])) {
-	    $returntext = $jsondata['items'][0]['id'];
-	} else {
-	    $returntext = "";
-	}
-	return $returntext;
+    public function checkYouTube($userid, &$key)
+    {
+        $url = "https://www.googleapis.com/youtube/v3/channels?part=id&"
+        . "forUsername=$userid&fields=items%2Fid&key=$key";
+        $jsonres = $this->invokeURL($url, true);
+        $jsondata = (json_decode($jsonres, true));
+        if (isset($jsondata['items'][0]['id'])) {
+            $returntext = $jsondata['items'][0]['id'];
+        } else {
+            $returntext = "";
+        }
+        return $returntext;
     }
-
 }
-

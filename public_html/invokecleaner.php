@@ -4,9 +4,9 @@ use Mediawiki\DataModel\EditInfo;
 use Remko\DataHandler;
 use Remko\Log;
 
-require_once( __DIR__ . '/header.inc');
-require_once( __DIR__ . '/disallow.php');
-require_once( __DIR__ . "/../vendor/autoload.php" );
+require_once(__DIR__ . '/header.inc');
+require_once(__DIR__ . '/disallow.php');
+require_once(__DIR__ . "/../vendor/autoload.php");
 
 $log = new Log();
 $datahandler = new DataHandler();

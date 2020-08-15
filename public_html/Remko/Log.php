@@ -28,7 +28,8 @@ use PHPMailer;
  * @author Remko
  *
  */
-class Log {
+class Log
+{
 
     /**
      * Log result of ytcleaner
@@ -36,13 +37,14 @@ class Log {
      * @param string $text Line to be added to the logfile
      * @return void
      */
-    function logytc($text) {
-	try {
-	    $file = fopen('ytcleaner.tsv', 'a+');
-	    fwrite($file, $text);
-	} catch (Exception $e) {
-	    trigger_error($e->getMessage());
-	}
+    public function logytc($text)
+    {
+        try {
+            $file = fopen('ytcleaner.tsv', 'a+');
+            fwrite($file, $text);
+        } catch (Exception $e) {
+            trigger_error($e->getMessage());
+        }
     }
 
     /**
@@ -51,48 +53,64 @@ class Log {
      * @param array $nonMainSnakMail Array containing data for non mainsnaks
      * @return void
      */
-    function logNonMainSnakMail($nonMainSnakMail) {
-	$mail = new PHPMailer;
-	$mail->SMTPDebug = 2;
-	$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
-	$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
-	$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
-	$mail->isHTML(true);
-	$mail->CharSet = 'utf-8';
-	$mail->Subject = "Non mainsnaks using P2397";
-	$bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th><th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
-	foreach ($nonMainSnakMail as $value) {
-	    $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" . $value['item'] . "</a></td><td>" . $value['type'] . "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
-	}
-	$bodytable .= "</tbody>\r\n</table>";
-	$body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body><!--' . count($nonMainSnakMail) . '-->' . $bodytable . '</body></html>';
-	$mail->msgHTML($body);
-	if (!$mail->send()) {
-	    echo 'Message could not be sent.';
-	    echo 'Mailer Error: ' . $mail->ErrorInfo;
-	} else {
-	    echo 'Message has been sent';
-	}
+    public function logNonMainSnakMail($nonMainSnakMail)
+    {
+        $mail = new PHPMailer;
+        $mail->SMTPDebug = 2;
+        $mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
+        $mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+        $mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
+        $mail->isHTML(true);
+        $mail->CharSet = 'utf-8';
+        $mail->Subject = "Non mainsnaks using P2397";
+        $bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th>"
+        . "<th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
+        foreach ($nonMainSnakMail as $value) {
+            $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" .
+            $value['item'] . "</a></td><td>" . $value['type'] .
+            "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+        }
+        $bodytable .= "</tbody>\r\n</table>";
+        $body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" '
+        . 'content="text/html; charset=utf-8"><meta http-equiv='
+        . '"X-UA-Compatible" content="IE=edge"><meta name="viewport" '
+        . 'content="width=device-width, initial-scale=1.0"></head><body>'
+        . '<!--' . count($nonMainSnakMail) . '-->' . $bodytable .
+        '</body></html>';
+        $mail->msgHTML($body);
+        if (!$mail->send()) {
+            echo 'Message could not be sent.';
+            echo 'Mailer Error: ' . $mail->ErrorInfo;
+        } else {
+            echo 'Message has been sent';
+        }
     }
 
-    function logResult($bodytext) {
-	$mail = new PHPMailer;
-	$mail->SMTPDebug = 2;
-	$mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
-	$mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
-	$mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
-	$mail->isHTML(true);
-	$mail->CharSet = 'utf-8';
-	$mail->Subject = "YTCleaner result log";
+    public function logResult($bodytext)
+    {
+        $mail = new PHPMailer;
+        $mail->SMTPDebug = 2;
+        $mail->setFrom(
+            "mbch331.wikipedia@gmail.com",
+            'YouTube Channel ID cleaner for Wikidata'
+        );
+        $mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
+        $mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
+        $mail->isHTML(true);
+        $mail->CharSet = 'utf-8';
+        $mail->Subject = "YTCleaner result log";
 
-	$body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>' . $bodytext . '</body></html>';
-	$mail->msgHTML($body);
-	if (!$mail->send()) {
-	    echo 'Message could not be sent.';
-	    echo 'Mailer Error: ' . $mail->ErrorInfo;
-	} else {
-	    echo 'Message has been sent';
-	}
+        $body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" '
+        . 'content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" '
+        . 'content="IE=edge"><meta name="viewport" '
+        . 'content="width=device-width, initial-scale=1.0"></head><body>'
+        . $bodytext . '</body></html>';
+        $mail->msgHTML($body);
+        if (!$mail->send()) {
+            echo 'Message could not be sent.';
+            echo 'Mailer Error: ' . $mail->ErrorInfo;
+        } else {
+            echo 'Message has been sent';
+        }
     }
-
 }

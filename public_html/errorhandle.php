@@ -1,6 +1,8 @@
 <?php
 
-function Error_Handle($level, $message, $file, $line) {
+// phpcs:ignoreFile
+function Error_Handle($level, $message, $file, $line)
+{
     global $header, $err_msg, $php_errormsg, $_SERVER;
     $lvl = array(1 => "fatale run-time fouten", 2 => "run-time waarschuwingen (niet fatale fouten)", 4 => "compile-time parse errors", 8 => "run-time opmerkingen (minder belangrijk dan waarschuwingen)", 16 => "fatale fouten die gebeuren terwijl PHP opstart", 32 => "waarschuwingen (niet fatale fouten) die gegeven worden terwijl PHP opstart", 64 => "fatale compile-time fout", 128 => "compile-time waarschuwingen (niet fatale fouten)", 256 => "door de gebruiker gegenereerde foutmelding", 512 => "door de gebruiker gegenereerde waarschuwing", 1024 => "door de gebruiker gegenereerde opmerking");
     $header .= "From: Error Master <info@remkodekeijzer.nl>";
@@ -13,7 +15,7 @@ function Error_Handle($level, $message, $file, $line) {
     $err_msg .= "Bestand: $file\r\n Regel: $line\r\n";
     $err_msg .= "Foutmelding: $message\r\n";
     if (strstr($message, 'MySQL') != "") {
-	$err_msg .= "MySQL-fouten: ".mysql_error()."\r\n";
+        $err_msg .= "MySQL-fouten: ".mysql_error()."\r\n";
     }
     $err_msg .= "-------------------------------------------------------------------------------";
     $err_msg .= "\r\nRA: " . $_SERVER['REMOTE_ADDR'] . "\r\nREF: ";
@@ -24,4 +26,3 @@ function Error_Handle($level, $message, $file, $line) {
 }
 
 $old_error_handler = set_error_handler("Error_Handle");
-
