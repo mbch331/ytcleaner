@@ -55,7 +55,7 @@ class Log
      */
     public function logNonMainSnakMail($nonMainSnakMail)
     {
-        $mail = new PHPMailer;
+        $mail = new PHPMailer();
         $mail->SMTPDebug = 2;
         $mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
         $mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
@@ -88,7 +88,7 @@ class Log
 
     public function logResult($bodytext)
     {
-        $mail = new PHPMailer;
+        $mail = new PHPMailer();
         $mail->SMTPDebug = 2;
         $mail->setFrom(
             "mbch331.wikipedia@gmail.com",

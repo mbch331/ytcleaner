@@ -82,10 +82,12 @@ class DataHandler
         $ytmatch = preg_match("/UC[-_A-Za-z0-9]{21}[AQgw]/", $ytid, $ytchannel);
         if ($ytmatch != 0) { //Channel id already present in link
             $this->channelid = $ytchannel[0];
-        } elseif (preg_match(
-            "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
-            $ytid
-        ) != 0) {
+        } elseif (
+            preg_match(
+                "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
+                $ytid
+            ) != 0
+        ) {
             $this->channelid = ''; //Video instead of channel
         } else {
             $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/"
