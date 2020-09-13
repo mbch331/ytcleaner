@@ -24,6 +24,6 @@
 
     <exclude-pattern>vendor</exclude-pattern>
 
-    <arg value='sv'/>
+    <arg value='psv'/>
     <arg name='colors'/>
 </ruleset>

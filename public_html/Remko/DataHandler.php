@@ -64,7 +64,7 @@ class DataHandler
     public function __construct()
     {
         $this->external = new External();
-    //$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
+        //$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
         $this->log = new Log();
         $this->domdocument = new DOMDocument();
         libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
@@ -83,10 +83,10 @@ class DataHandler
         if ($ytmatch != 0) { //Channel id already present in link
             $this->channelid = $ytchannel[0];
         } elseif (
-            preg_match(
-                "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
-                $ytid
-            ) != 0
+                ( preg_match(
+                    "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
+                    $ytid
+                ) != 0) || preg_match('#watch\?#', $ytid) != 0
         ) {
             $this->channelid = ''; //Video instead of channel
         } else {
