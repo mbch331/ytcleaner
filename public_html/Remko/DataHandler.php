@@ -174,19 +174,23 @@ class DataHandler
             new DataValueSerializer()
         );
         $revision = $this->services->newRevisionGetter()->getFromId($qid);
-        $item = $revision->getContent()->getData();
-        $statementList = $item->getStatements();
-        $statement = $statementList->getByPropertyId(PropertyId::newFromNumber(2397));
-        $mainStatement = $statement->getFirstStatementWithGuid($guid);
-        $type == 'update' ? $resultToReturn = $this->updateStatement(
-            $mainStatement,
-            $channelid,
-            $revision,
-            $origin,
-            $guid,
-            $qid
-        ) : $resultToReturn = $this->removeStatement($revision, $guid, $origin, $channelid);
-        return $resultToReturn;
+        if (empty($revision)) {
+            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" .  PHP_EOL);
+        } else {
+            $item = $revision->getContent()->getData();
+            $statementList = $item->getStatements();
+            $statement = $statementList->getByPropertyId(PropertyId::newFromNumber(2397));
+            $mainStatement = $statement->getFirstStatementWithGuid($guid);
+            $type == 'update' ? $resultToReturn = $this->updateStatement(
+                $mainStatement,
+                $channelid,
+                $revision,
+                $origin,
+                $guid,
+                $qid
+            ) : $resultToReturn = $this->removeStatement($revision, $guid, $origin, $channelid);
+            return $resultToReturn;
+        }
     }
 
     /**
@@ -226,7 +230,6 @@ class DataHandler
             if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
                 $removedStatement = $this->services->newStatementRemover()->remove($guid, $this->editinfo);
             } else {
-                $this->log = new Log();
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
             }
         }
@@ -250,7 +253,6 @@ class DataHandler
             return;
         } catch (MwUsageException $e) {
             $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
-            $this->log = new Log();
             $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage()) . PHP_EOL;
             return $e;
         }
