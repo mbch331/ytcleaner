@@ -8,5 +8,5 @@ HOME=/data/project/ytcleaner
 #$ -sync y
 
 cd $HOME/log
-wget -O - -a $HOME/log/cleaner.log "https://tools.wmflabs.org/ytcleaner/invokecleaner.php" --user-agent="Mbchbot/0.1" >/dev/null 2>&1
+wget -O - -a $HOME/log/cleaner.log "https://ytcleaner.toolforge.org/invokecleaner.php" --user-agent="Mbchbot/0.1" >/dev/null 2>&1
 
