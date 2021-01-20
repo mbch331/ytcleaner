@@ -49,6 +49,7 @@ class DataHandler
     protected $external;
     protected $log;
     protected $domdocument;
+    protected $resultbody;
 
     /*
      * Constructor
@@ -67,6 +68,7 @@ class DataHandler
         //$this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
         $this->log = new Log();
         $this->domdocument = new DOMDocument();
+        $this->resultbody = '';
         libxml_use_internal_errors(true); //Otherwise loadHTML will fail on incorrect markup
     }
 
@@ -175,7 +177,8 @@ class DataHandler
         );
         $revision = $this->services->newRevisionGetter()->getFromId($qid);
         if (empty($revision)) {
-            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" .  PHP_EOL);
+            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" . PHP_EOL);
+            $this->resultbody .= 'No revision available for ' . $qid . PHP_EOL;
         } else {
             $item = $revision->getContent()->getData();
             $statementList = $item->getStatements();
@@ -275,7 +278,6 @@ class DataHandler
     public function parseData($query)
     {
         $data = $this->fetchData($query);
-        $resultbody = '';
         $nonMainSnakCounter = 0;
         $nonMainSnak = [];
         if (count($data) == 0) {
@@ -312,10 +314,10 @@ class DataHandler
                     );
                     if (gettype($updateResult) == 'object') {
                         $errortext = $updateResult->__toString();
-                        $resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
                                 . "$errortext.'.</p>";
                     } else {
-                        $resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                 . "succeeded.</p>";
                     }
                 } elseif ($channelid == '') {
@@ -334,10 +336,10 @@ class DataHandler
                     );
                     if (gettype($updateResult) == 'object') {
                         $errortext = $updateResult->__toString();
-                        $resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
                                 . "$errortext.'.</p>";
                     } else {
-                        $resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                 . "succeeded.</p>";
                     }
                 }
@@ -346,13 +348,13 @@ class DataHandler
             }
             if (count($nonMainSnak) > 0) {
                 $this->log->logNonMainSnakMail($nonMainSnak);
-                $resultbody .= "<p?Found one or more P2397 links as reference and/or qualifier.</p>";
+                $this->resultbody .= "<p?Found one or more P2397 links as reference and/or qualifier.</p>";
             }
         }
 
         if (count($data) > 0) {
-            $resultbody .= "<p>Finished updating</p>";
+            $this->resultbody .= "<p>Finished updating</p>";
         }
-        return $resultbody;
+        return $this->resultbody;
     }
 }
