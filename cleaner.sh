@@ -9,4 +9,4 @@ HOME=/data/project/ytcleaner
 
 cd $HOME/log
 wget -O - -a $HOME/log/cleaner.log "https://ytcleaner.toolforge.org/invokecleaner.php" --user-agent="Mbchbot/0.1" >/dev/null 2>&1
-
+find . -type f  \( -iname "cleaner.*" ! -iname "cleaner.log" \) -delete

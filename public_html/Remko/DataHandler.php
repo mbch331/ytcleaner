@@ -89,8 +89,9 @@ class DataHandler
                     "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
                     $ytid
                 ) != 0) || preg_match('#watch\?#', $ytid) != 0
+		|| preg_match('#playlist\?#', $ytid) != 0
         ) {
-            $this->channelid = ''; //Video instead of channel
+            $this->channelid = ''; //Video or playlist instead of channel
         } else {
             $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/"
                     . "(?:channel\/|user\/|c\/)?/i", $ytid);
@@ -179,6 +180,7 @@ class DataHandler
         if (empty($revision)) {
             $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" . PHP_EOL);
             $this->resultbody .= 'No revision available for ' . $qid . PHP_EOL;
+            return false;
         } else {
             $item = $revision->getContent()->getData();
             $statementList = $item->getStatements();
@@ -314,9 +316,10 @@ class DataHandler
                     );
                     if (gettype($updateResult) == 'object') {
                         $errortext = $updateResult->__toString();
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
+                                . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
-                    } else {
+                    } elseif ($updateResult !== false) {
                         $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                 . "succeeded.</p>";
                     }
@@ -336,19 +339,20 @@ class DataHandler
                     );
                     if (gettype($updateResult) == 'object') {
                         $errortext = $updateResult->__toString();
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> failed:'."
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
+                                . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
-                    } else {
+                    } elseif ($updateResult !== false) {
                         $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
-                                . "succeeded.</p>";
+                               . "succeeded.</p>";
                     }
                 }
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] .
                         "\t$channelid\tSucceeded\r\n");
             }
-            if (count($nonMainSnak) > 0) {
+        if (count($nonMainSnak) > 0) {
                 $this->log->logNonMainSnakMail($nonMainSnak);
-                $this->resultbody .= "<p?Found one or more P2397 links as reference and/or qualifier.</p>";
+                $this->resultbody .= "<p>Found one or more P2397 links as reference and/or qualifier.</p>";
             }
         }
 
