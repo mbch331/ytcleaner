@@ -179,7 +179,7 @@ class DataHandler
         $revision = $this->services->newRevisionGetter()->getFromId($qid);
         if (empty($revision)) {
             $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" . PHP_EOL);
-            $this->resultbody .= 'No revision available for ' . $qid . PHP_EOL;
+            $this->resultbody .= '<p>No revision available for ' . $qid . '</p>' . PHP_EOL;
             return false;
         } else {
             $item = $revision->getContent()->getData();
