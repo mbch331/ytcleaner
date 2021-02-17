@@ -43,13 +43,53 @@ use Wikibase\DataModel\Statement\Statement;
 class DataHandler
 {
 
+    /**
+     *
+     * @var string $channelid
+     */
     protected $channelid;
+
+    /**
+     *
+     * @var WikibaseFactory
+     */
     protected $services;
+
+    /**
+     *
+     * @var Editinfo
+     */
     protected $editinfo;
+
+    /**
+     *
+     * @var External
+     */
     protected $external;
+
+    /**
+     *
+     * @var Log
+     */
     protected $log;
+
+    /**
+     *
+     * @var DOMDocument
+     */
     protected $domdocument;
+
+    /**
+     *
+     * @var string
+     */
     protected $resultbody;
+
+    /**
+     *
+     * @var MediawikiApi
+     */
+    protected $api;
 
     /*
      * Constructor
@@ -89,7 +129,7 @@ class DataHandler
                     "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
                     $ytid
                 ) != 0) || preg_match('#watch\?#', $ytid) != 0
-		|| preg_match('#playlist\?#', $ytid) != 0
+            || preg_match('#playlist\?#', $ytid) != 0
         ) {
             $this->channelid = ''; //Video or playlist instead of channel
         } else {
@@ -155,7 +195,7 @@ class DataHandler
      * @param string $channelid YouTube channel id
      * @param string $origin Original value
      * @param string $type What to do: update or remove
-     * @return MwUsageExpception|NULL Error if any
+     * @return MwUsageException|bool|NULL Error if any
      */
     public function updateWikidata(
         $editinfo,
@@ -224,7 +264,7 @@ class DataHandler
      * @param string $guid
      * @param string $origin
      * @param string $channelid
-     * @return MwUsageExpception|NULL Error if any
+     * @return MwUsageException|NULL Error if any
      */
     protected function removeStatement($revision, $guid, $origin, $channelid)
     {
@@ -238,7 +278,7 @@ class DataHandler
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
             }
         }
-        return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid, true);
+        return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
     }
 
     /**
@@ -248,17 +288,16 @@ class DataHandler
      * @param string $origin
      * @param string $channelid
      * @param string $guid
-     * #param boolean|null $clean
-     * @return MwUsageException|NULL Error if any
+     * @return MwUsageException|null|void Error if any
      */
-    protected function saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid, $clean = null)
+    protected function saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid)
     {
         try {
-            $this->services->newRevisionSaver()->save($revision, $this->editinfo, $clean);
+            $this->services->newRevisionSaver()->save($revision, $this->editinfo);
             return;
         } catch (MwUsageException $e) {
             $qid = preg_replace("/\-([a-zA-Z0-9-])+/i", "", $guid);
-            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage()) . PHP_EOL;
+            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage() . PHP_EOL);
             return $e;
         }
     }
@@ -267,7 +306,7 @@ class DataHandler
      * Fetch data from Wikidata and return it as an array
      *
      * @param string $query The query to be executed
-     * @return array $data Part of the decoded json as an array
+     * @return array<array> $data Part of the decoded json as an array
      */
     public function fetchData($query = '')
     {
@@ -277,6 +316,11 @@ class DataHandler
         return $data;
     }
 
+    /**
+     *
+     * @param string $query
+     * @return string
+     */
     public function parseData($query)
     {
         $data = $this->fetchData($query);
@@ -350,7 +394,7 @@ class DataHandler
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] .
                         "\t$channelid\tSucceeded\r\n");
             }
-        if (count($nonMainSnak) > 0) {
+            if (count($nonMainSnak) > 0) {
                 $this->log->logNonMainSnakMail($nonMainSnak);
                 $this->resultbody .= "<p>Found one or more P2397 links as reference and/or qualifier.</p>";
             }

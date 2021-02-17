@@ -1,6 +1,6 @@
 <?php
 
-if (!isset($_GET) || !isset($_SERVER['HTTP_REFERER'])) {
+if (empty($_GET) || !isset($_SERVER['HTTP_REFERER'])) {
     header('X-Robots-Tag: noindex');
     die('Illegal access to this script. Only to be used in scripts to redirect to Wikidata');
 } else {

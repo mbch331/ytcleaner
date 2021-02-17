@@ -35,9 +35,9 @@ class External
      * @param int $post GET (0) or POST (1)
      * @param bool $close Does the connection needs to be closed?
      * @param string $postdata
-     * @param string $error Does curl need to fail when an error gets returned
-     * @param string $follow Does curl need to follow redirects?
-     * @return string The transferred data if requested
+     * @param bool $error Does curl need to fail when an error gets returned
+     * @param bool $follow Does curl need to follow redirects?
+     * @return string|void The transferred data if requested
      */
     public function invokeURL(
         $url,
@@ -61,12 +61,13 @@ class External
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_FAILONERROR, $error);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $follow);
+        /* @phpstan-ignore-next-line */
         curl_getinfo($ch);
         if ($post == 1) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
         }
         $data = curl_exec($ch);
-        if (isset($data) && gettype($data) == "string") {
+        if (gettype($data) == "string") {
             return $data;
         } else {
             if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {

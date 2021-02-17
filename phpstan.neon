@@ -1,0 +1,6 @@
+parameters:
+    treatPhpDocTypesAsCertain: false
+    excludePaths:
+        - vendor
+    typeAliases:
+        MwUsageException: Mediawiki\Api\UsageException

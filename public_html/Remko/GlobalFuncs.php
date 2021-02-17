@@ -27,6 +27,10 @@ namespace Remko;
 class GlobalFuncs
 {
 
+    /**
+     *
+     * @return boolean
+     */
     public function isCli()
     {
         if (defined('STDIN')) {

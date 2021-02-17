@@ -50,7 +50,7 @@ class Log
     /**
      * Function that sends a mail to the admin about Snaks that aren't mainsnaks. These need manual cleaning.
      *
-     * @param array $nonMainSnakMail Array containing data for non mainsnaks
+     * @param  array<int, array<string, mixed>> $nonMainSnakMail Array containing data for non mainsnaks
      * @return void
      */
     public function logNonMainSnakMail($nonMainSnakMail)
@@ -86,7 +86,11 @@ class Log
         }
     }
 
-    public function logResult($bodytext)
+    /**
+     *
+     * @param string $bodytext
+     */
+    public function logResult($bodytext): void
     {
         $mail = new PHPMailer();
         $mail->SMTPDebug = 2;

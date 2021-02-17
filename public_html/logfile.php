@@ -30,6 +30,7 @@ require_once('header.inc');
     if (file_exists($logfile)) {
         try {
             $file = fopen($logfile, 'rb');
+            $logcontents = [];
             while (!feof($file)) {
                 $logcontents[] = fgetcsv($file, 0, $delimiter = "\t");
             }

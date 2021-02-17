@@ -1,0 +1,14 @@
+--- src/Api/Service/RevisionSaver.php	2021-02-16 23:44:04.041919300 +0100
++++ src/Api/Service/RevisionSaver.php	2021-02-16 23:45:51.274571800 +0100
+@@ -76,8 +76,10 @@
+ 		if( !is_null( $entityId ) ) {
+ 			$params['id'] = $entityId->getSerialization();
+
+-			// Always clear so that removing elements is possible
++			// If we are provided an empty entity, then set the clear flag
++			if ( $entity->isEmpty() ) {
+ 			$params['clear'] = 'true';
++			}
+ 			// Add more detail to the default "Cleared an entity" summary
+ 			// Note: this is later overridden if a summary is provided in the EditInfo
+ 			$params['summary'] = 'Edited a ' . $entity->getType();
