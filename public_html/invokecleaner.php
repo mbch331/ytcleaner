@@ -15,7 +15,16 @@ $nonMainSnak = []; //Empty array for adding non mainsnakdata
 $nonMainSnakCounter = 0; //Start with 0;
 
 $file = fopen('includes/ytquery.sparql', 'r');
-$query = fread($file, filesize('includes/ytquery.sparql'));
-fclose($file);
-
-$log->logResult($datahandler->parseData($query));
+if (!is_bool($file)) {
+    $size = filesize('includes/ytquery.sparql');
+    if (is_int($size)) {
+        $query = fread($file, $size);
+        fclose($file);
+        if (is_string($query)) {
+            $line = $datahandler->parseData($query);
+            if (is_string($line)) {
+                $log->logResult($line);
+            }
+        }
+    }
+}

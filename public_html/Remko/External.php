@@ -54,8 +54,8 @@ class External
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
         curl_setopt($ch, CURLOPT_POST, $post);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1 '
-        . '(https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com)'
-        . ' PHP/' . PHP_VERSION);
+                . '(https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com)'
+                . ' PHP/' . PHP_VERSION);
         curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
         curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
@@ -67,7 +67,7 @@ class External
             curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
         }
         $data = curl_exec($ch);
-        if (gettype($data) == "string") {
+        if (is_string($data)) {
             return $data;
         } else {
             if (curl_getinfo($ch, CURLINFO_HTTP_CODE) == 404) {
@@ -91,14 +91,17 @@ class External
     public function checkYouTube($userid, &$key)
     {
         $url = "https://www.googleapis.com/youtube/v3/channels?part=id&"
-        . "forUsername=$userid&fields=items%2Fid&key=$key";
+                . "forUsername=$userid&fields=items%2Fid&key=$key";
         $jsonres = $this->invokeURL($url, true);
-        $jsondata = (json_decode($jsonres, true));
-        if (isset($jsondata['items'][0]['id'])) {
-            $returntext = $jsondata['items'][0]['id'];
-        } else {
-            $returntext = "";
+        if (is_string($jsonres)) {
+            $jsondata = (json_decode($jsonres, true));
+            if (isset($jsondata['items'][0]['id'])) {
+                $returntext = $jsondata['items'][0]['id'];
+            } else {
+                $returntext = "";
+            }
+            return $returntext;
         }
-        return $returntext;
+        return '';
     }
 }

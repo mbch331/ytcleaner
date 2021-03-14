@@ -4,3 +4,4 @@ parameters:
         - vendor
     typeAliases:
         MwUsageException: Mediawiki\Api\UsageException
+    level: max

@@ -41,7 +41,11 @@ class Log
     {
         try {
             $file = fopen('ytcleaner.tsv', 'a+');
-            fwrite($file, $text);
+            if (is_bool($file)) {
+                trigger_error('Logfile can\'t be opened');
+            } else {
+                fwrite($file, $text);
+            }
         } catch (Exception $e) {
             trigger_error($e->getMessage());
         }

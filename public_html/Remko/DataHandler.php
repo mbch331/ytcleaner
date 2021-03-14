@@ -140,7 +140,7 @@ class DataHandler
             }
             $ytpage = $this->external->invokeURL($ytid);
             $this->channelid = '""';
-            if ($ytpage != '') {
+            if (is_string($ytpage) && !empty($$ytpage)) {
                 $this->getChannelIdFromMetadata($ytpage);
             } else {
                 $this->channelid = '';
@@ -178,11 +178,12 @@ class DataHandler
      */
     public function getQidFromEntity($entity)
     {
-        return preg_replace(
+        $value = preg_replace(
             '/https?:\/\/www\.wikidata\.org\/entity\//i',
             '',
             $entity
-        );
+        ) ?? '';
+        return $value;
     }
 
     /**
@@ -195,7 +196,7 @@ class DataHandler
      * @param string $channelid YouTube channel id
      * @param string $origin Original value
      * @param string $type What to do: update or remove
-     * @return MwUsageException|bool|NULL Error if any
+     * @return MwUsageException|bool|null|void Error if any
      */
     public function updateWikidata(
         $editinfo,
@@ -246,7 +247,7 @@ class DataHandler
      * @param string $origin
      * @param string $guid
      * @param string $qid
-     * @return MwUsageException|NULL Error if any
+     * @return MwUsageException|void|null Error if any
      */
     protected function updateStatement($mainStatement, $channelid, $revision, $origin, $guid, $qid)
     {
@@ -264,7 +265,7 @@ class DataHandler
      * @param string $guid
      * @param string $origin
      * @param string $channelid
-     * @return MwUsageException|NULL Error if any
+     * @return MwUsageException|void|null Error if any
      */
     protected function removeStatement($revision, $guid, $origin, $channelid)
     {
@@ -278,7 +279,9 @@ class DataHandler
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
             }
         }
-        return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
+        if (is_string($qid)) {
+            return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
+        }
     }
 
     /**
@@ -310,9 +313,14 @@ class DataHandler
      */
     public function fetchData($query = '')
     {
-        $dataWikidata = json_decode($this->external->invokeURL('https://query.wikidata.org/bigdata/namespace/wdq/'
-                        . 'sparql?query=' . urlencode($query) . '&format=json', true), true);
-        $data = $dataWikidata['results']['bindings'];
+        $json = $this->external->invokeURL('https://query.wikidata.org/bigdata/namespace/wdq/'
+                . 'sparql?query=' . urlencode($query) . '&format=json', true);
+        if (is_string($json)) {
+            $dataWikidata = json_decode($json, true);
+            $data = $dataWikidata['results']['bindings'];
+        } else {
+            $data = [[]];
+        }
         return $data;
     }
 
@@ -350,22 +358,27 @@ class DataHandler
                         $minor = false,
                         $bot = true
                     );
-                    $updateResult = $this->updateWikidata(
-                        $editinfo,
-                        $id,
-                        $guid,
-                        $channelid,
-                        $data[$i]['YouTube']['value'],
-                        'update'
-                    );
-                    if (gettype($updateResult) == 'object') {
-                        $errortext = $updateResult->__toString();
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
+                    if (is_string($guid)) {
+                        $updateResult = $this->updateWikidata(
+                            $editinfo,
+                            $id,
+                            $guid,
+                            $channelid,
+                            $data[$i]['YouTube']['value'],
+                            'update'
+                        );
+
+                        if (is_object($updateResult)) {
+                            $errortext = $updateResult->__toString();
+                            $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
                                 . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
-                    } elseif ($updateResult !== false) {
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
+                        } elseif ($updateResult !== false) {
+                            $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                 . "succeeded.</p>";
+                        }
+                    } else {
+                        trigger_error('Guid is not a string');
                     }
                 } elseif ($channelid == '') {
                     $editinfo = new EditInfo(
@@ -373,22 +386,26 @@ class DataHandler
                         $minor = false,
                         $bot = true
                     );
-                    $updateResult = $this->updateWikidata(
-                        $editinfo,
-                        $id,
-                        $guid,
-                        $channelid,
-                        $data[$i]['YouTube']['value'],
-                        'remove'
-                    );
-                    if (gettype($updateResult) == 'object') {
-                        $errortext = $updateResult->__toString();
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
+                    if (is_string($guid)) {
+                        $updateResult = $this->updateWikidata(
+                            $editinfo,
+                            $id,
+                            $guid,
+                            $channelid,
+                            $data[$i]['YouTube']['value'],
+                            'remove'
+                        );
+                        if (is_object($updateResult) == 'object') {
+                            $errortext = $updateResult->__toString();
+                            $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
                                 . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
-                    } elseif ($updateResult !== false) {
-                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
+                        } elseif ($updateResult !== false) {
+                            $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                . "succeeded.</p>";
+                        }
+                    } else {
+                        trigger_error('Guid is not a string');
                     }
                 }
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] .

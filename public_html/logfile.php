@@ -30,25 +30,32 @@ require_once('header.inc');
     if (file_exists($logfile)) {
         try {
             $file = fopen($logfile, 'rb');
-            $logcontents = [];
-            while (!feof($file)) {
-                $logcontents[] = fgetcsv($file, 0, $delimiter = "\t");
-            }
-            array_pop($logcontents);
-            reset($logcontents);
-            echo ('<table><thead><th>Date</th><th>Item</th><th>Found value</th><th>Corrected value</th><th>Correction '
-            . 'accepted?</th></thead>');
-            for ($i = 0; $i < count($logcontents); $i++) { //We don't need the first line
-                $date = DateTime::createFromFormat('Y-m-d H:i T', $logcontents[$i][0]);
-                if (gettype($date) != 'boolean') {
-                    $date = $date->format("d-m-Y H:i T");
-                    echo('<tr><td>' . $date . '</td><td><a href="wd.php?wdpage=' . $logcontents[$i][1] . '" target='
-                    . '"_blank" rel="nofollow">' . $logcontents[$i][1] . '</a></td><td>' .
-                    htmlentities($logcontents[$i][2]) . '</td><td>' . htmlentities($logcontents[$i][3])
-                    . '</td><td>' . htmlentities($logcontents[$i][4]) . '</td></tr>' . "\n");
+            if (!is_bool($file)) {
+                $logcontents = [];
+                while (!feof($file)) {
+                    $logcontents[] = fgetcsv($file, 0, $delimiter = "\t");
                 }
+                array_pop($logcontents);
+                reset($logcontents);
+                echo ('<table><thead><th>Date</th><th>Item</th><th>Found value</th>'
+                . '<th>Corrected value</th><th>Correction '
+                . 'accepted?</th></thead>');
+                for ($i = 0; $i < count($logcontents); $i++) { //We don't need the first line
+                    $content = $logcontents[$i];
+                    if (is_array($content)) {
+                        $content = $content[0];
+                        $date = DateTime::createFromFormat('Y-m-d H:i T', $content);
+                        if (!is_bool($date)) {
+                            $date = $date->format("d-m-Y H:i T");
+                            echo('<tr><td>' . $date . '</td><td><a href="wd.php?wdpage=' . $content[1] . '" target='
+                            . '"_blank" rel="nofollow">' . $content[1] . '</a></td><td>' .
+                            htmlentities($content[2]) . '</td><td>' . htmlentities($content[3])
+                            . '</td><td>' . htmlentities($content[4]) . '</td></tr>' . "\n");
+                        }
+                    }
+                }
+                echo ('</table>');
             }
-            echo ('</table>');
         } catch (Exception $e) {
             trigger_error('Problem with logfile: ' . $e->getMessage());
         }
