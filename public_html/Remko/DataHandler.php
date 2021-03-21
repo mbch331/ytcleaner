@@ -140,7 +140,7 @@ class DataHandler
             }
             $ytpage = $this->external->invokeURL($ytid);
             $this->channelid = '""';
-            if (is_string($ytpage) && !empty($$ytpage)) {
+            if (is_string($ytpage) && !empty($ytpage)) {
                 $this->getChannelIdFromMetadata($ytpage);
             } else {
                 $this->channelid = '';
