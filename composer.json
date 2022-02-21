@@ -9,7 +9,7 @@
     ],
     "require": {
 	"phpmailer/phpmailer": "^5",
-        "addwiki/wikibase-api": "^0",
+        "addwiki/wikibase-api": "^2.8",
         "cweagans/composer-patches": "^1.7"
     },
     "autoload" : {
@@ -19,9 +19,6 @@
     },
     "extra": {
         "patches": {
-            "addwiki/wikibase-api": { 
-		"Fix always clearing": "patches/fix_clear.patch"
-	    }
         }
     },
     "license": "GPL-3.0+"

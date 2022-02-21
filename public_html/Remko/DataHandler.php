@@ -338,6 +338,10 @@ class DataHandler
             return "<p>Geen resultaten</p>";
         } else {
             for ($i = 0; $i < count($data); $i++) {
+		if(!array_key_exists('item',$data[$i])) {
+			$this->log->logytc(date("Y-m-d H:i T") . print_r($data[$i],true)."\r\n");
+			continue;
+		}
                 $id = $this->getQidFromEntity($data[$i]['item']['value']);
                 $channelid = $this->parseytdata($data[$i]['YouTube']['value']);
                 if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
