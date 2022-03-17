@@ -136,7 +136,7 @@ class DataHandler
             $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/"
                     . "(?:channel\/|user\/|c\/)?/i", $ytid);
             if ($linkCheck == 0) {
-                $ytid = 'http://www.youtube.com/' . urlencode($ytid); //Turn it into an URL
+                $ytid = 'http://www.youtube.com/' . (str_replace('%2F', '/', urlencode($ytid))); //Turn it into an URL
             }
             $ytpage = $this->external->invokeURL($ytid);
             $this->channelid = '""';
@@ -343,6 +343,9 @@ class DataHandler
 			continue;
 		}
                 $id = $this->getQidFromEntity($data[$i]['item']['value']);
+                if ($data[$i]['YouTube']['value'] === "UCD4KovqgUQaPuRKOFyMyt") {
+                    continue;
+                }
                 $channelid = $this->parseytdata($data[$i]['YouTube']['value']);
                 if ($data[$i]['snak']['value'] != 'mainsnak') { // Need to build handler for ref and qualifier
                     $nonMainSnak[$nonMainSnakCounter]['item'] = $data[$i]['item']['value'];
