@@ -276,9 +276,13 @@ class DataHandler
             if ($e->getMessage() == '⧼abusefilter-warning-68⧽') {
                 $removedStatement = $this->services->newStatementRemover()->remove($guid, $this->editinfo);
             } else {
-                $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
+                $message = json_decode($e->getMessage());
+                $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $message->html);
             }
+        } catch (\Exception $e) {
+            $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" . $e->getMessage());
         }
+
         if (is_string($qid)) {
             return $this->saveUpdatedSnak($revision, $qid, $origin, $channelid, $guid);
         }
