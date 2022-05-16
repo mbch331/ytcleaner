@@ -369,7 +369,7 @@ class DataHandler
                         $minor = false,
                         $bot = true
                     );
-                    if (is_string($guid)) {
+                    if (is_string($guid) && substr($guid, 1, 1) !== "L") {
                         $updateResult = $this->updateWikidata(
                             $editinfo,
                             $id,
@@ -415,6 +415,9 @@ class DataHandler
                             $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                . "succeeded.</p>";
                         }
+                    } elseif (substr($guid, 1, 1) == "L") {
+                        $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
+                                . "$id</a> failed:' Lexeme.</p>";
                     } else {
                         trigger_error('Guid is not a string');
                     }
