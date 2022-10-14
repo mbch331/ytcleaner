@@ -380,7 +380,11 @@ class DataHandler
                         );
 
                         if (is_object($updateResult)) {
-                            $errortext = $updateResult->__toString();
+			   if(get_class($updateResult)=='Mediawiki\Api\UsageException') {
+$errortext=$updateResult->getMessage();
+} else {
+                            $errortext = $updateResult->Result->info;
+}
                             $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
                                 . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
