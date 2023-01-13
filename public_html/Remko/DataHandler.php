@@ -138,7 +138,11 @@ class DataHandler
             if ($linkCheck == 0) {
                 $ytid = 'http://www.youtube.com/' . (str_replace('%2F', '/', urlencode($ytid))); //Turn it into an URL
             }
-            $ytpage = $this->external->invokeURL($ytid);
+            if(filter_var($ytid,FILTER_VALIDATE_URL)) {
+                $ytpage = $this->external->invokeURL($ytid);
+            } else {
+                $ytpage='';
+            }
             $this->channelid = '""';
             if (is_string($ytpage) && !empty($ytpage)) {
                 $this->getChannelIdFromMetadata($ytpage);
