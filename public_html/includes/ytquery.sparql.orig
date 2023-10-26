@@ -1,0 +1,30 @@
+SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
+  {
+    ?item p:P2397 ?statement0.
+    ?statement0 ps:P2397 ?value.
+    BIND("mainsnak" AS ?snak)
+    BIND(?statement0 as ?YouTubeEntity)
+  }
+  UNION
+  {
+    ?statement1 pq:P2397 ?value.
+    ?item ?p1 ?statement1.
+    ?prop1 wikibase:claim ?p1.
+    BIND("qualifier" AS ?snak)
+    BIND(?statement1 as ?YouTubeEntity)
+  }
+  UNION
+  {
+    ?ref pr:P2397 ?value.
+    ?statement2 prov:wasDerivedFrom ?ref.
+    ?item ?p2 ?statement2.
+    ?prop2 wikibase:claim ?p2.
+    BIND("reference" AS ?snak)
+    BIND(?statement2 as ?YouTubeEntity)
+  }
+  BIND(REGEX(STR(?value), "^UC[-_A-Za-z0-9]{21}[AQgw]$") AS ?regexresult)
+  BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
+  BIND(?value as ?YouTube)
+  FILTER(?result = "fail")
+}
+#TOOL:YTCleaner

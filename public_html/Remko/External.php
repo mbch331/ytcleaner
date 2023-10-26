@@ -92,7 +92,7 @@ class External
     {
         $url = "https://www.googleapis.com/youtube/v3/channels?part=id&"
                 . "forUsername=$userid&fields=items%2Fid&key=$key";
-        $jsonres = $this->invokeURL($url, true);
+        $jsonres = $this->invokeURL($url, true,0,true,"",true, false);
         if (is_string($jsonres)) {
             $jsondata = (json_decode($jsonres, true));
             if (isset($jsondata['items'][0]['id'])) {

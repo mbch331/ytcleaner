@@ -167,8 +167,11 @@ class DataHandler
             $this->channelid = '';
         } else {
             foreach ($metas as $meta) {
-                if ($meta->getAttribute('itemprop') == 'channelId') {
-                    $this->channelid = $meta->getAttribute('content');
+                if ($meta->getAttribute('property') == 'og:url') {
+		    $channelId=$meta->getAttribute('content');
+	            if(!empty($channelId)) {
+                        $this->channelid = str_replace('https://www.youtube.com/channel/','',$channelId);
+		    }
                 }
             }
         }
