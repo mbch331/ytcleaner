@@ -20,7 +20,7 @@
 namespace Remko;
 
 use Exception;
-use PHPMailer;
+use PHPMailer\PHPMailer\PHPMailer;
 
 /**
  * Helper class for logging functions
@@ -60,27 +60,30 @@ class Log
     public function logNonMainSnakMail($nonMainSnakMail)
     {
         $mail = new PHPMailer();
+        $mail->isSMTP();
+        $mail->Host = 'mail.tools.wmcloud.org';
+        $mail->SMTPAuth = false;
         $mail->SMTPDebug = 2;
-        $mail->setFrom("mbch331.wikipedia@gmail.com", 'YouTube Channel ID cleaner for Wikidata');
+        $mail->setFrom("tools.ytcleaner@toolforge.org", 'YouTube Channel ID cleaner for Wikidata');
         $mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
         $mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
         $mail->isHTML(true);
         $mail->CharSet = 'utf-8';
         $mail->Subject = "Non mainsnaks using P2397";
         $bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th>"
-        . "<th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
+            . "<th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
         foreach ($nonMainSnakMail as $value) {
             $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" .
-            $value['item'] . "</a></td><td>" . $value['type'] .
-            "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+                $value['item'] . "</a></td><td>" . $value['type'] .
+                "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
         }
         $bodytable .= "</tbody>\r\n</table>";
         $body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" '
-        . 'content="text/html; charset=utf-8"><meta http-equiv='
-        . '"X-UA-Compatible" content="IE=edge"><meta name="viewport" '
-        . 'content="width=device-width, initial-scale=1.0"></head><body>'
-        . '<!--' . count($nonMainSnakMail) . '-->' . $bodytable .
-        '</body></html>';
+            . 'content="text/html; charset=utf-8"><meta http-equiv='
+            . '"X-UA-Compatible" content="IE=edge"><meta name="viewport" '
+            . 'content="width=device-width, initial-scale=1.0"></head><body>'
+            . '<!--' . count($nonMainSnakMail) . '-->' . $bodytable .
+            '</body></html>';
         $mail->msgHTML($body);
         if (!$mail->send()) {
             echo 'Message could not be sent.';
@@ -97,11 +100,11 @@ class Log
     public function logResult($bodytext): void
     {
         $mail = new PHPMailer();
+        $mail->isSMTP();
+        $mail->Host = 'mail.tools.wmcloud.org';
+        $mail->SMTPAuth = false;
         $mail->SMTPDebug = 2;
-        $mail->setFrom(
-            "mbch331.wikipedia@gmail.com",
-            'YouTube Channel ID cleaner for Wikidata'
-        );
+        $mail->setFrom("tools.ytcleaner@toolforge.org", 'YouTube Channel ID cleaner for Wikidata');
         $mail->addAddress('mbch331.wikipedia@gmail.com', 'Mbch331');
         $mail->addReplyTo('mbch331.wikipedia@gmail.com', 'Mbch331');
         $mail->isHTML(true);
@@ -109,10 +112,10 @@ class Log
         $mail->Subject = "YTCleaner result log";
 
         $body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" '
-        . 'content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" '
-        . 'content="IE=edge"><meta name="viewport" '
-        . 'content="width=device-width, initial-scale=1.0"></head><body>'
-        . $bodytext . '</body></html>';
+            . 'content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" '
+            . 'content="IE=edge"><meta name="viewport" '
+            . 'content="width=device-width, initial-scale=1.0"></head><body>'
+            . $bodytext . '</body></html>';
         $mail->msgHTML($body);
         if (!$mail->send()) {
             echo 'Message could not be sent.';
