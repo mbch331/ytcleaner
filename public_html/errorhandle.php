@@ -22,7 +22,11 @@ function Error_Handle($level, $message, $file, $line): void
         64 => "fatale compile-time fout", 128 => "compile-time waarschuwingen (niet fatale fouten)",
         256 => "door de gebruiker gegenereerde foutmelding",
         512 => "door de gebruiker gegenereerde waarschuwing",
-        1024 => "door de gebruiker gegenereerde opmerking"];
+	1024 => "door de gebruiker gegenereerde opmerking",
+	2048 => "strict",
+	4096 => "herstelbare fout",
+	8192 => "Verouderde code",
+    ];
     $header .= "From: Error Master <info@remkodekeijzer.nl>";
     $header .= "\r\nX-mailer: PHP/" . phpversion();
     $header .= "\r\nContent-type: text/plain; charset=utf-8";

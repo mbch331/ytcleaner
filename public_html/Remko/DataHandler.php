@@ -19,18 +19,18 @@
 
 namespace Remko;
 
+use Addwiki\Mediawiki\Api\Client\Action\ActionApi;
+use Addwiki\Mediawiki\Api\Client\Action\Exception\UsageException as MwUsageException;
+use Addwiki\Mediawiki\Api\Client\Auth\UserAndPassword;
+use Addwiki\Mediawiki\DataModel\EditInfo;
+use Addwiki\Mediawiki\DataModel\Revision;
+use Addwiki\Wikibase\Api\WikibaseFactory;
 use DataValues\Deserializers\DataValueDeserializer;
 use DataValues\Serializers\DataValueSerializer;
 use DataValues\StringValue;
 use DOMDocument;
-use Mediawiki\Api\ApiUser;
-use Mediawiki\Api\MediawikiApi;
-use Mediawiki\Api\UsageException as MwUsageException;
-use Mediawiki\DataModel\EditInfo;
-use Mediawiki\DataModel\Revision;
 use Remko\External;
 use Remko\Log;
-use Wikibase\Api\WikibaseFactory;
 use Wikibase\DataModel\Entity\PropertyId;
 use Wikibase\DataModel\Snak\PropertyValueSnak;
 use Wikibase\DataModel\Statement\Statement;
@@ -86,8 +86,7 @@ class DataHandler
     protected $resultbody;
 
     /**
-     *
-     * @var MediawikiApi
+     * @var ActionApi
      */
     protected $api;
 
@@ -125,23 +124,23 @@ class DataHandler
         if ($ytmatch != 0) { //Channel id already present in link
             $this->channelid = $ytchannel[0];
         } elseif (
-                ( preg_match(
-                    "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
-                    $ytid
-                ) != 0) || preg_match('#watch\?#', $ytid) != 0
+            (preg_match(
+                "/https?:\/\/(?:www\.)?youtube\.com\/watch/i",
+                $ytid
+            ) != 0) || preg_match('#watch\?#', $ytid) != 0
             || preg_match('#playlist\?#', $ytid) != 0
         ) {
             $this->channelid = ''; //Video or playlist instead of channel
         } else {
             $linkCheck = preg_match("/https?:\/\/(?:www\.)?youtube\.com\/"
-                    . "(?:channel\/|user\/|c\/)?/i", $ytid);
+                . "(?:channel\/|user\/|c\/)?/i", $ytid);
             if ($linkCheck == 0) {
                 $ytid = 'http://www.youtube.com/' . (str_replace('%2F', '/', urlencode($ytid))); //Turn it into an URL
             }
-            if(filter_var($ytid,FILTER_VALIDATE_URL)) {
+            if (filter_var($ytid, FILTER_VALIDATE_URL)) {
                 $ytpage = $this->external->invokeURL($ytid);
             } else {
-                $ytpage='';
+                $ytpage = '';
             }
             $this->channelid = '""';
             if (is_string($ytpage) && !empty($ytpage)) {
@@ -168,10 +167,10 @@ class DataHandler
         } else {
             foreach ($metas as $meta) {
                 if ($meta->getAttribute('property') == 'og:url') {
-		    $channelId=$meta->getAttribute('content');
-	            if(!empty($channelId)) {
-                        $this->channelid = str_replace('https://www.youtube.com/channel/','',$channelId);
-		    }
+                    $channelId = $meta->getAttribute('content');
+                    if (!empty($channelId)) {
+                        $this->channelid = str_replace('https://www.youtube.com/channel/', '', $channelId);
+                    }
                 }
             }
         }
@@ -215,10 +214,10 @@ class DataHandler
     ) {
         global $wduser, $wdpass;
         require_once(__DIR__ . '/../includes/accountdata.inc');
-        $this->api = new MediawikiApi("https://www.wikidata.org/w/api.php");
+        $auth = new UserAndPassword($wduser, $wdpass);
+        $this->api = new ActionApi("https://www.wikidata.org/w/api.php", $auth);
         $dataValueClasses = ['unknown' => 'DataValues\UnknownValue', 'string' => 'DataValues\StringValue'];
         $this->editinfo = $editinfo;
-        $this->api->login(new ApiUser($wduser, $wdpass));
         $this->services = new WikibaseFactory(
             $this->api,
             new DataValueDeserializer($dataValueClasses),
@@ -325,7 +324,7 @@ class DataHandler
     public function fetchData($query = '')
     {
         $json = $this->external->invokeURL('https://query.wikidata.org/bigdata/namespace/wdq/'
-                . 'sparql?query=' . urlencode($query) . '&format=json', true);
+            . 'sparql?query=' . urlencode($query) . '&format=json', true);
         if (is_string($json)) {
             $dataWikidata = json_decode($json, true);
             $data = $dataWikidata['results']['bindings'];
@@ -349,10 +348,10 @@ class DataHandler
             return "<p>Geen resultaten</p>";
         } else {
             for ($i = 0; $i < count($data); $i++) {
-		if(!array_key_exists('item',$data[$i])) {
-			$this->log->logytc(date("Y-m-d H:i T") . print_r($data[$i],true)."\r\n");
-			continue;
-		}
+                if (!array_key_exists('item', $data[$i])) {
+                    $this->log->logytc(date("Y-m-d H:i T") . print_r($data[$i], true) . "\r\n");
+                    continue;
+                }
                 $id = $this->getQidFromEntity($data[$i]['item']['value']);
                 if ($data[$i]['YouTube']['value'] === "UCD4KovqgUQaPuRKOFyMyt") {
                     continue;
@@ -387,11 +386,11 @@ class DataHandler
                         );
 
                         if (is_object($updateResult)) {
-			   if(get_class($updateResult)=='Mediawiki\Api\UsageException') {
-$errortext=$updateResult->getMessage();
-} else {
-                            $errortext = $updateResult->Result->info;
-}
+                            if (get_class($updateResult) == 'Mediawiki\Api\UsageException') {
+                                $errortext = $updateResult->getMessage();
+                            } else {
+                                $errortext = $updateResult->Result->info;
+                            }
                             $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">"
                                 . "$id</a> failed:'."
                                 . "$errortext.'.</p>";
@@ -399,12 +398,11 @@ $errortext=$updateResult->getMessage();
                             $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
                                 . "succeeded.</p>";
                         }
-                    }
-	            elseif (substr($guid, 0, 1) == "L") {
+                    } elseif (substr($guid, 0, 1) == "L") {
                         $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/Lexeme:$id\">"
-                                . "$id</a> failed: Lexeme.</p>";
+                            . "$id</a> failed: Lexeme.</p>";
                     } else {
-                        trigger_error('Guid is not a string: '.print_r($guid,true));
+                        trigger_error('Guid is not a string: ' . print_r($guid, true));
                     }
                 } elseif ($channelid == '') {
                     $editinfo = new EditInfo(
@@ -428,17 +426,17 @@ $errortext=$updateResult->getMessage();
                                 . "$errortext.'.</p>";
                         } elseif ($updateResult !== false) {
                             $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/$id\">$id</a> "
-                               . "succeeded.</p>";
+                                . "succeeded.</p>";
                         }
                     } elseif (substr($guid, 0, 1) == "L") {
                         $this->resultbody .= "<p>Updating <a href=\"http://www.wikidata.org/wiki/Lexeme:$id\">"
-                                . "$id</a> failed: Lexeme.</p>";
+                            . "$id</a> failed: Lexeme.</p>";
                     } else {
                         trigger_error('Guid is not a string');
                     }
                 }
                 $this->log->logytc(date("Y-m-d H:i T") . "\t$id\t" . $data[$i]['YouTube']['value'] .
-                        "\t$channelid\tSucceeded\r\n");
+                    "\t$channelid\tSucceeded\r\n");
             }
             if (count($nonMainSnak) > 0) {
                 $this->log->logNonMainSnakMail($nonMainSnak);
@@ -452,3 +450,4 @@ $errortext=$updateResult->getMessage();
         return $this->resultbody;
     }
 }
+
