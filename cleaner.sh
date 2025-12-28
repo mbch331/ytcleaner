@@ -1,5 +1,5 @@
 #!/bin/bash
-HOME=/data/project/ytcleaner
+HOME=$PWD
 #$ -N cron-tools.ytcleaner-1
 #$ -M mbch331.wikipedia@gmail.com
 #$ -o /dev/null
@@ -7,6 +7,6 @@ HOME=/data/project/ytcleaner
 #$ -b y
 #$ -sync y
 
-cd $HOME/log
-curl -sS "https://ytcleaner.toolforge.org/invokecleaner.php" --user-agent "Mbchbot/0.1" >> $HOME/log/cleaner.log
-find . -type f  \( -iname "cleaner.*" ! -iname "cleaner.log" \) -delete
+cd "$HOME/log"
+curl -sS "https://ytcleaner.toolforge.org/invokecleaner.php" --user-agent "Mbchbot/0.1" >>"$HOME/log/cleaner.log"
+find . -type f \( -iname "cleaner.*" ! -iname "cleaner.log" \) -delete

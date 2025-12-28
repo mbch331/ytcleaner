@@ -1,0 +1,14 @@
+--- src/Client/Action/ActionApi.php	2025-12-28 14:13:57.053412771 +0100
++++ src/Client/Action/ActionApi.php	2025-12-28 14:13:13.201283508 +0100
+@@ -45,9 +45,9 @@
+ 	 */
+ 	public function __construct(
+ 		string $apiUrl,
+-		AuthMethod $auth = null,
++		?AuthMethod $auth = null,
+ 		?ClientInterface $client = null,
+-		Tokens $tokens = null
++		?Tokens $tokens = null
+ 		) {
+ 		if ( $auth === null ) {
+ 			$auth = new NoAuth();

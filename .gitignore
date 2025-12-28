@@ -16,3 +16,7 @@ replica.my.cnf
 .lesshst
 cron-1.err
 cron-1.out
+.hhvm.hhbc
+.toolskube/
+.wget-hsts
+service.template

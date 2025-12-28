@@ -1,0 +1,115 @@
+--- src/DataValues/BooleanValue.php	2025-12-28 14:32:19.625849750 +0100
++++ src/DataValues/BooleanValue.php	2025-12-28 14:34:03.855438759 +0100
+@@ -46,6 +46,20 @@
+ 	}
+ 
+ 	/**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __serialize(): array {
++        return [];
++    }
++
++    /**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __unserialize( array $data ): void {
++        // nothing to restore
++    }
++
++	/**
+ 	 * @see DataValue::getType
+ 	 *
+ 	 * @return string
+--- src/DataValues/NumberValue.php	2025-12-28 14:32:19.685850714 +0100
++++ src/DataValues/NumberValue.php	2025-12-28 14:36:00.661041716 +0100
+@@ -52,6 +52,20 @@
+ 	}
+ 
+ 	/**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __serialize(): array {
++        return [];
++    }
++
++    /**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __unserialize( array $data ): void {
++        // nothing to restore
++    }
++
++	/**
+ 	 * @see DataValue::getType
+ 	 *
+ 	 * @return string
+--- src/DataValues/StringValue.php	2025-12-28 14:32:19.697850907 +0100
++++ src/DataValues/StringValue.php	2025-12-28 14:36:20.205294273 +0100
+@@ -49,6 +49,20 @@
+ 	}
+ 
+ 	/**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __serialize(): array {
++        return [];
++    }
++
++    /**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __unserialize( array $data ): void {
++        // nothing to restore
++    }
++    
++	/**
+ 	 * @see DataValue::getType
+ 	 *
+ 	 * @return string
+--- src/DataValues/UnDeserializableValue.php	2025-12-28 14:32:19.709851100 +0100
++++ src/DataValues/UnDeserializableValue.php	2025-12-28 14:36:30.681427972 +0100
+@@ -79,6 +79,20 @@
+ 	}
+ 
+ 	/**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __serialize(): array {
++        return [];
++    }
++
++    /**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __unserialize( array $data ): void {
++        // nothing to restore
++    }
++
++	/**
+ 	 * @see DataValue::getArrayValue
+ 	 *
+ 	 * @note: this returns the original raw data structure.
+--- src/DataValues/UnknownValue.php	2025-12-28 14:32:56.280427736 +0100
++++ src/DataValues/UnknownValue.php	2025-12-28 14:36:39.882544460 +0100
+@@ -44,6 +44,20 @@
+ 	}
+ 
+ 	/**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __serialize(): array {
++        return [];
++    }
++
++    /**
++     * PHP 7.4+ replacement for Serializable
++     */
++    public function __unserialize( array $data ): void {
++        // nothing to restore
++    }
++
++	/**
+ 	 * @see DataValue::getType
+ 	 *
+ 	 * @return string

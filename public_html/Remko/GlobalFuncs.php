@@ -19,6 +19,8 @@
 
 namespace Remko;
 
+use function defined;
+
 /**
  * Description of Global
  *
