@@ -30,10 +30,12 @@ use DataValues\Serializers\DataValueSerializer;
 use DataValues\StringValue;
 use DOMDocument;
 use function count;
+use function is_array;
 use function is_object;
 use function is_string;
 use Remko\External;
 use Remko\Log;
+use Wikibase\DataModel\Entity\Item;
 use Wikibase\DataModel\Entity\PropertyId;
 use Wikibase\DataModel\Snak\PropertyValueSnak;
 use Wikibase\DataModel\Statement\Statement;
@@ -99,7 +101,7 @@ class DataHandler
     private int $nonMainSnakCounter = 0;
 
     /** 
-     * @var array<int, array{item:string,value:string,type:string}>
+     * @var array
      */
     private array $nonMainSnak = [];
 
@@ -120,7 +122,6 @@ class DataHandler
      * @return void
      *
      */
-
     public function __construct()
     {
         $this->external = new External();
@@ -234,7 +235,7 @@ class DataHandler
      * @param string $channelid YouTube channel id
      * @param string $origin Original value
      * @param string $type What to do: update or remove
-     * @return MwUsageException|bool|null Error if any
+     * @return MwUsageException|null Error if any
      */
     public function updateWikidata(
         $editinfo,
@@ -255,16 +256,23 @@ class DataHandler
             new DataValueDeserializer($dataValueClasses),
             new DataValueSerializer()
         );
+        /** @var ?Revision $revision */
         $revision = $this->services->newRevisionGetter()->getFromId($qid);
         if (empty($revision)) {
             $this->log->logytc(date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\tNo revision" . PHP_EOL);
             $this->resultbody .= '<p>No revision available for ' . $qid . '</p>' . PHP_EOL;
             return null;
         } else {
+            /**
+             * @var Item
+             */
             $item = $revision->getContent()->getData();
             $statementList = $item->getStatements();
             $statement = $statementList->getByPropertyId(PropertyId::newFromNumber(2397));
             $mainStatement = $statement->getFirstStatementWithGuid($guid);
+            if ($mainStatement == null) {
+                return null;
+            }
             $type == 'update' ? $resultToReturn = $this->updateStatement(
                 $mainStatement,
                 $channelid,
@@ -321,7 +329,7 @@ class DataHandler
                 $message = json_decode($e->getMessage());
                 $this->log->logytc(
                     date("Y-m-d H:i T") . "\t$qid\t$origin\t$channelid\t" .
-                        (is_object($message) ? $message->html : $message)
+                        (is_object($message) && property_exists($message, 'html') ? $message->html : $message)
                 );
             }
         } catch (\Throwable $e) {
@@ -358,7 +366,7 @@ class DataHandler
      * Fetch data from Wikidata and return it as an array
      *
      * @param string $query The query to be executed
-     * @return array<array> $data Part of the decoded json as an array
+     * @return array Part of the decoded json as an array
      */
     public function fetchData($query = '')
     {
@@ -366,7 +374,19 @@ class DataHandler
             . 'sparql?query=' . urlencode($query) . '&format=json', true);
         if (is_string($json)) {
             $dataWikidata = json_decode($json, true);
-            $data = $dataWikidata['results']['bindings'];
+            if (
+                is_array($dataWikidata)
+                && is_array($dataWikidata['results'])
+                && !isset($dataWikidata['results']['bindings'])
+
+            ) {
+                /**
+                 * @var array
+                 */
+                $data = $dataWikidata['results']['bindings'];
+            } else {
+                $data = [[]];
+            }
         } else {
             $data = [[]];
         }
@@ -383,7 +403,7 @@ class DataHandler
         $data = $this->fetchData($query);
         $this->nonMainSnakCounter = 0;
         $this->nonMainSnak = [];
-        if (count($data) == 0) {
+        if ($data === []) {
             return "<p>Geen resultaten</p>";
         } else {
             foreach ($data as $row) {

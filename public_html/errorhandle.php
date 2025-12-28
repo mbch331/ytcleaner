@@ -43,9 +43,9 @@ function Error_Handle($level, $message, $file, $line): void
     $err_msg .= "Bestand: $file\r\n Regel: $line\r\n";
     $err_msg .= "Foutmelding: $message\r\n";
     $err_msg .= "-------------------------------------------------------------------------------";
-    $err_msg .= "\r\nRA: " . $_SERVER['REMOTE_ADDR'] . "\r\nREF: ";
-    $err_msg .= "\r\nUA: " . $_SERVER['HTTP_USER_AGENT'] . "\r\nSS: " . $_SERVER['SERVER_SOFTWARE']
-        . "\r\nHOST " . $_SERVER['HTTP_HOST'] . "\r\n";
+    $err_msg .= "\r\nRA: " . err_str($_SERVER['REMOTE_ADDR'] ?? '') . "\r\nREF: ";
+    $err_msg .= "\r\nUA: " . err_str($_SERVER['HTTP_USER_AGENT'] ?? '') . "\r\nSS: " . err_str($_SERVER['SERVER_SOFTWARE'] ?? '')
+        . "\r\nHOST " . err_str($_SERVER['HTTP_HOST'] ?? '') . "\r\n";
     $err_msg .= "-------------------------------------------------------------------------------\r\n";
     $mail = new PHPMailer();
     $mail->isSMTP();
@@ -75,3 +75,22 @@ function switchErrorHandler(callable $errorhandler): void
     set_error_handler($errorhandler);
 }
 switchErrorHandler("Error_Handle");
+
+/**
+ * Safely convert mixed values to string for error reporting
+ *
+ * @param mixed $value
+ * @return string
+ */
+function err_str($value): string
+{
+    if (is_string($value)) {
+        return $value;
+    }
+
+    if (is_scalar($value)) {
+        return (string) $value;
+    }
+
+    return '';
+}

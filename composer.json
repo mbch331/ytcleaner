@@ -25,5 +25,8 @@
     "allow-plugins": {
       "cweagans/composer-patches": true
     }
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1"
   }
 }

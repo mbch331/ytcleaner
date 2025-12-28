@@ -39,7 +39,13 @@ class GlobalFuncs
             return true;
         }
 
-        if (empty($_SERVER['REMOTE_ADDR']) and ! isset($_SERVER['HTTP_USER_AGENT']) and count($_SERVER['argv']) > 0) {
+        if (
+            empty($_SERVER['REMOTE_ADDR'])
+            && !isset($_SERVER['HTTP_USER_AGENT'])
+            && isset($_SERVER['argv'])
+            && is_array($_SERVER['argv'])
+            && count($_SERVER['argv']) > 0
+        ) {
             return true;
         }
 

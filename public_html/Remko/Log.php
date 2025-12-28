@@ -73,9 +73,9 @@ class Log
         $bodytable = "<table>\r\n<thead>\r\n<tr>\r\n<th>Item</th><th>Type</th>"
             . "<th>Value</th>\r\n</tr>\r\n</thead>\r\n<tbody>\r\n";
         foreach ($nonMainSnakMail as $value) {
-            $bodytable .= "<tr>\r\n<td><a href=\"" . $value['item'] . "\">" .
-                $value['item'] . "</a></td><td>" . $value['type'] .
-                "</td><td>" . $value['value'] . "</td>\r\n</tr>\r\n";
+            $bodytable .= "<tr>\r\n<td><a href=\"" . $this->toString($value['item']) . "\">" .
+                $this->toString($value['item']) . "</a></td><td>" . $this->toString($value['type']) .
+                "</td><td>" . $this->toString($value['value']) . "</td>\r\n</tr>\r\n";
         }
         $bodytable .= "</tbody>\r\n</table>";
         $body = '<!DOCTYPE html><html><head><meta http-equiv="Content-Type" '
@@ -123,5 +123,24 @@ class Log
         } else {
             echo 'Message has been sent';
         }
+    }
+
+    /**
+     * Safely convert a value to string for logging / HTML output
+     *
+     * @param mixed $value
+     * @return string
+     */
+    private function toString($value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        return '';
     }
 }

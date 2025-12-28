@@ -32,7 +32,7 @@ class External
      *
      * @param string $url URL to be opened
      * @param bool $trans Return de transferred data
-     * @param int $post GET (0) or POST (1)
+     * @param bool $post GET (0) or POST (1)
      * @param bool $close Does the connection needs to be closed?
      * @param string $postdata
      * @param bool $error Does curl need to fail when an error gets returned
@@ -42,26 +42,28 @@ class External
     public function invokeURL(
         $url,
         $trans = true,
-        $post = 0,
+        $post = false,
         $close = true,
         $postdata = "",
         $error = true,
         $follow = true
     ) {
+        if ($url == '') {
+            return '';
+        }
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HEADER, 0);
+        curl_setopt($ch, CURLOPT_HEADER, false);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, $trans);
         curl_setopt($ch, CURLOPT_POST, $post);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mbchbot/0.1 '
-                . '(https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com)'
-                . ' PHP/' . PHP_VERSION);
+            . '(https://www.wikidata.org/wiki/User:Mbch331; mbch331.wikipedia@gmail.com)'
+            . ' PHP/' . PHP_VERSION);
         curl_setopt($ch, CURLOPT_COOKIEFILE, 'cookiefile.tmp');
         curl_setopt($ch, CURLOPT_COOKIEJAR, 'cookiefile.tmp');
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_FAILONERROR, $error);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $follow);
-        /* @phpstan-ignore-next-line */
         curl_getinfo($ch);
         if ($post == 1) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $postdata);
@@ -91,9 +93,12 @@ class External
     public function checkYouTube($userid, &$key)
     {
         $url = "https://www.googleapis.com/youtube/v3/channels?part=id&"
-                . "forUsername=$userid&fields=items%2Fid&key=$key";
-        $jsonres = $this->invokeURL($url, true,0,true,"",true, false);
+            . "forUsername=$userid&fields=items%2Fid&key=$key";
+        $jsonres = $this->invokeURL($url, true, false, true, "", true, false);
         if (is_string($jsonres)) {
+            /**
+             * @var array
+             */
             $jsondata = (json_decode($jsonres, true));
             if (isset($jsondata['items'][0]['id'])) {
                 $returntext = $jsondata['items'][0]['id'];
