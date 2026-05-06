@@ -1,2 +1,5 @@
 [core]
 	editor = vim
+[user]
+	name = Remko de Keijzer
+	email = mbch331.wikipedia@gmail.com
