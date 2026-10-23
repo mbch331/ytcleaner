@@ -31,6 +31,9 @@
       },
       "wikibase/data-model": {
         "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-wikibase-data-model.patch"
+      },
+      "addwiki/addwiki": {
+        "Add __serialize/__unserialize to MediaInfoId (Serializable is deprecated)": "patches/serialize-addwiki-mediainfo.patch"
       }
     }
   },
@@ -41,6 +44,7 @@
       "data-values/common": "source",
       "data-values/number": "source",
       "wikibase/data-model": "source",
+      "addwiki/addwiki": "source",
       "*": "dist"
     },
     "allow-plugins": {
