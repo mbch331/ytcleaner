@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ce17aab82ee8373199d32e76c8f9091",
+    "content-hash": "c9db7845f941cb715c609f5fc40bd071",
     "packages": [
         {
             "name": "addwiki/addwiki",

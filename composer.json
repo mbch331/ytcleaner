@@ -30,10 +30,15 @@
         "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-data-values-number.patch"
       },
       "wikibase/data-model": {
-        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-wikibase-data-model.patch"
+        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-wikibase-data-model.patch",
+        "Fix PHP 8.1+/8.4 deprecations (implicit nullable, return types)": "patches/deprecations-wikibase-data-model.patch"
+      },
+      "wikibase/data-model-services": {
+        "Fix PHP 8.4 deprecations (implicit nullable)": "patches/deprecations-wikibase-data-model-services.patch"
       },
       "addwiki/addwiki": {
-        "Add __serialize/__unserialize to MediaInfoId (Serializable is deprecated)": "patches/serialize-addwiki-mediainfo.patch"
+        "Add __serialize/__unserialize to MediaInfoId (Serializable is deprecated)": "patches/serialize-addwiki-mediainfo.patch",
+        "Fix PHP 8.4 deprecations (implicit nullable)": "patches/deprecations-addwiki.patch"
       }
     }
   },
@@ -45,6 +50,7 @@
       "data-values/number": "source",
       "wikibase/data-model": "source",
       "addwiki/addwiki": "source",
+      "wikibase/data-model-services": "source",
       "*": "dist"
     },
     "allow-plugins": {
