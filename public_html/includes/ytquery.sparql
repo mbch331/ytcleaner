@@ -1,33 +1,41 @@
 SELECT ?item ?YouTube ?YouTubeEntity ?snak WHERE {
   {
-    ?item p:P2397 ?statement0.
-    ?statement0 ps:P2397 ?value.
-    ?statement0 wikibase:rank ?rank0.
-    FILTER(?rank0 != wikibase:DeprecatedRank)
+    ?YouTubeEntity ps:P2397 ?YouTube.
+    FILTER(!REGEX(STR(?YouTube), "^UC[-_A-Za-z0-9]{21}[AQgw]$"))
+    ?item p:P2397 ?YouTubeEntity.
     BIND("mainsnak" AS ?snak)
-    BIND(?statement0 AS ?YouTubeEntity)
   }
   UNION
   {
-    ?statement1 pq:P2397 ?YouTube.
-    ?item ?p1 ?statement1.
-    ?statement1 wikibase:rank ?rank1.
-    FILTER(?rank1 != wikibase:DeprecatedRank)
+    ?YouTubeEntity pq:P2397 ?YouTube.
+    FILTER(!REGEX(STR(?YouTube), "^UC[-_A-Za-z0-9]{21}[AQgw]$"))
+    ?item ?p ?YouTubeEntity.
     BIND("qualifier" AS ?snak)
-    BIND(?statement1 AS ?YouTubeEntity)
   }
   UNION
   {
     ?ref pr:P2397 ?YouTube.
-    ?statement2 prov:wasDerivedFrom ?ref.
-    ?item ?p2 ?statement2.
-    ?statement2 wikibase:rank ?rank2.
-    FILTER(?rank2 != wikibase:DeprecatedRank)
+    FILTER(!REGEX(STR(?YouTube), "^UC[-_A-Za-z0-9]{21}[AQgw]$"))
+    ?YouTubeEntity prov:wasDerivedFrom ?ref.
+    ?item ?p ?YouTubeEntity.
     BIND("reference" AS ?snak)
-    BIND(?statement2 AS ?YouTubeEntity)
   }
-  BIND(REGEX(STR(?value), "^UC[-_A-Za-z0-9]{21}[AQgw]$") AS ?regexresult)
-  BIND(IF(?regexresult = "true"^^xsd:boolean, "pass", "fail") AS ?result)
-  BIND(?value as ?YouTube)
-  FILTER(?result = "fail")
+  UNION
+  {
+    # No value: the statement node is typed wdno:P2397 instead of having a ps:/pq: value
+    ?YouTubeEntity a wdno:P2397.
+    ?item ?p ?YouTubeEntity.
+    [] wikibase:claim ?p.
+    BIND(wdno:P2397 AS ?YouTube)
+    BIND(IF(?p = p:P2397, "mainsnak", "qualifier") AS ?snak)
+  }
+  UNION
+  {
+    ?ref a wdno:P2397.
+    ?YouTubeEntity prov:wasDerivedFrom ?ref.
+    ?item ?p ?YouTubeEntity.
+    BIND(wdno:P2397 AS ?YouTube)
+    BIND("reference" AS ?snak)
+  }
+  FILTER NOT EXISTS { ?YouTubeEntity wikibase:rank wikibase:DeprecatedRank. }
 }

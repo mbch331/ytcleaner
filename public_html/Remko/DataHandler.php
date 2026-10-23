@@ -377,7 +377,7 @@ class DataHandler
             if (
                 is_array($dataWikidata)
                 && is_array($dataWikidata['results'])
-                && !isset($dataWikidata['results']['bindings'])
+                && isset($dataWikidata['results']['bindings'])
 
             ) {
                 /**
@@ -508,6 +508,11 @@ class DataHandler
     {
         if (!isset($row['YouTube']['value'])) {
             return null;
+        }
+
+        // Unknown value (genid) or no value (wdno:) can't be fixed
+        if ($row['YouTube']['type'] === 'uri') {
+            return '';
         }
 
         // Hardcoded blacklist / known-bad value
