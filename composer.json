@@ -38,6 +38,9 @@
   "config": {
     "preferred-install": {
       "data-values/data-values": "source",
+      "data-values/common": "source",
+      "data-values/number": "source",
+      "wikibase/data-model": "source",
       "*": "dist"
     },
     "allow-plugins": {
