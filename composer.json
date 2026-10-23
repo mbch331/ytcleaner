@@ -18,7 +18,11 @@
     }
   },
   "extra": {
-    "patches": {}
+    "patches": {
+      "data-values/data-values": {
+        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize.patch"
+      }
+    }
   },
   "license": "GPL-3.0+",
   "config": {

@@ -1,113 +1,139 @@
---- src/DataValues/BooleanValue.php	2025-12-28 14:32:19.625849750 +0100
-+++ src/DataValues/BooleanValue.php	2025-12-28 14:34:03.855438759 +0100
-@@ -46,6 +46,20 @@
+diff -ru a/src/DataValues/BooleanValue.php b/src/DataValues/BooleanValue.php
+--- a/src/DataValues/BooleanValue.php	2026-10-23 19:55:51.833301369 +0200
++++ b/src/DataValues/BooleanValue.php	2026-10-23 19:55:51.890302479 +0200
+@@ -46,6 +46,24 @@
  	}
  
  	/**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __serialize(): array {
-+        return [];
-+    }
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->value ];
++	}
 +
-+    /**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __unserialize( array $data ): void {
-+        // nothing to restore
-+    }
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->__construct( $data[0] );
++	}
 +
 +	/**
  	 * @see DataValue::getType
  	 *
  	 * @return string
---- src/DataValues/NumberValue.php	2025-12-28 14:32:19.685850714 +0100
-+++ src/DataValues/NumberValue.php	2025-12-28 14:36:00.661041716 +0100
-@@ -52,6 +52,20 @@
+diff -ru a/src/DataValues/NumberValue.php b/src/DataValues/NumberValue.php
+--- a/src/DataValues/NumberValue.php	2026-10-23 19:55:51.837301446 +0200
++++ b/src/DataValues/NumberValue.php	2026-10-23 19:55:51.890302479 +0200
+@@ -52,6 +52,24 @@
  	}
  
  	/**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __serialize(): array {
-+        return [];
-+    }
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->value ];
++	}
 +
-+    /**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __unserialize( array $data ): void {
-+        // nothing to restore
-+    }
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->__construct( $data[0] );
++	}
 +
 +	/**
  	 * @see DataValue::getType
  	 *
  	 * @return string
---- src/DataValues/StringValue.php	2025-12-28 14:32:19.697850907 +0100
-+++ src/DataValues/StringValue.php	2025-12-28 14:36:20.205294273 +0100
-@@ -49,6 +49,20 @@
+diff -ru a/src/DataValues/StringValue.php b/src/DataValues/StringValue.php
+--- a/src/DataValues/StringValue.php	2026-10-23 19:55:51.842301544 +0200
++++ b/src/DataValues/StringValue.php	2026-10-23 19:55:51.890302479 +0200
+@@ -49,6 +49,24 @@
  	}
  
  	/**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __serialize(): array {
-+        return [];
-+    }
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->value ];
++	}
 +
-+    /**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __unserialize( array $data ): void {
-+        // nothing to restore
-+    }
-+    
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->__construct( $data[0] );
++	}
++
 +	/**
  	 * @see DataValue::getType
  	 *
  	 * @return string
---- src/DataValues/UnDeserializableValue.php	2025-12-28 14:32:19.709851100 +0100
-+++ src/DataValues/UnDeserializableValue.php	2025-12-28 14:36:30.681427972 +0100
-@@ -79,6 +79,20 @@
+diff -ru a/src/DataValues/UnDeserializableValue.php b/src/DataValues/UnDeserializableValue.php
+--- a/src/DataValues/UnDeserializableValue.php	2026-10-23 19:55:51.846301622 +0200
++++ b/src/DataValues/UnDeserializableValue.php	2026-10-23 19:55:51.890302479 +0200
+@@ -79,6 +79,25 @@
  	}
  
  	/**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __serialize(): array {
-+        return [];
-+    }
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->type, $this->data, $this->error ];
++	}
 +
-+    /**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __unserialize( array $data ): void {
-+        // nothing to restore
-+    }
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		list( $type, $data, $error ) = $data;
++		$this->__construct( $data, $type, $error );
++	}
 +
 +	/**
  	 * @see DataValue::getArrayValue
  	 *
  	 * @note: this returns the original raw data structure.
---- src/DataValues/UnknownValue.php	2025-12-28 14:32:56.280427736 +0100
-+++ src/DataValues/UnknownValue.php	2025-12-28 14:36:39.882544460 +0100
-@@ -44,6 +44,20 @@
+diff -ru a/src/DataValues/UnknownValue.php b/src/DataValues/UnknownValue.php
+--- a/src/DataValues/UnknownValue.php	2026-10-23 19:55:51.851301719 +0200
++++ b/src/DataValues/UnknownValue.php	2026-10-23 19:55:51.890302479 +0200
+@@ -44,6 +44,24 @@
  	}
  
  	/**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __serialize(): array {
-+        return [];
-+    }
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->value ];
++	}
 +
-+    /**
-+     * PHP 7.4+ replacement for Serializable
-+     */
-+    public function __unserialize( array $data ): void {
-+        // nothing to restore
-+    }
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->__construct( $data[0] );
++	}
 +
 +	/**
  	 * @see DataValue::getType
