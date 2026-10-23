@@ -22,6 +22,15 @@
     "patches": {
       "data-values/data-values": {
         "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize.patch"
+      },
+      "data-values/common": {
+        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-data-values-common.patch"
+      },
+      "data-values/number": {
+        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-data-values-number.patch"
+      },
+      "wikibase/data-model": {
+        "Add __serialize/__unserialize (Serializable is deprecated)": "patches/serialize-wikibase-data-model.patch"
       }
     }
   },

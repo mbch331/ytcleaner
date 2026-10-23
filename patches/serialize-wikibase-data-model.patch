@@ -1,0 +1,140 @@
+diff -ru a/src/Entity/EntityIdValue.php b/src/Entity/EntityIdValue.php
+--- a/src/Entity/EntityIdValue.php	2026-10-23 20:22:02.075810737 +0200
++++ b/src/Entity/EntityIdValue.php	2026-10-23 20:22:02.193811640 +0200
+@@ -24,6 +24,24 @@
+ 	}
+ 
+ 	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->serialize() ];
++	}
++
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->unserialize( $data[0] );
++	}
++
++	/**
+ 	 * @see Serializable::serialize
+ 	 *
+ 	 * @since 7.0 serialization format changed in an incompatible way
+diff -ru a/src/Entity/ItemId.php b/src/Entity/ItemId.php
+--- a/src/Entity/ItemId.php	2026-10-23 20:22:01.892809337 +0200
++++ b/src/Entity/ItemId.php	2026-10-23 20:22:02.192811632 +0200
+@@ -60,6 +60,24 @@
+ 	}
+ 
+ 	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->serialize() ];
++	}
++
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->unserialize( $data[0] );
++	}
++
++	/**
+ 	 * @see Serializable::serialize
+ 	 *
+ 	 * @since 7.0 serialization format changed in an incompatible way
+diff -ru a/src/Entity/PropertyId.php b/src/Entity/PropertyId.php
+--- a/src/Entity/PropertyId.php	2026-10-23 20:22:01.987810064 +0200
++++ b/src/Entity/PropertyId.php	2026-10-23 20:22:02.192811632 +0200
+@@ -60,6 +60,24 @@
+ 	}
+ 
+ 	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->serialize() ];
++	}
++
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->unserialize( $data[0] );
++	}
++
++	/**
+ 	 * @see Serializable::serialize
+ 	 *
+ 	 * @since 7.0 serialization format changed in an incompatible way
+diff -ru a/src/Snak/PropertyValueSnak.php b/src/Snak/PropertyValueSnak.php
+--- a/src/Snak/PropertyValueSnak.php	2026-10-23 20:22:02.144811265 +0200
++++ b/src/Snak/PropertyValueSnak.php	2026-10-23 20:22:02.194811647 +0200
+@@ -46,6 +46,24 @@
+ 	}
+ 
+ 	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->serialize() ];
++	}
++
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->unserialize( $data[0] );
++	}
++
++	/**
+ 	 * @see Serializable::serialize
+ 	 *
+ 	 * @since 7.0 serialization format changed in an incompatible way
+diff -ru a/src/Snak/SnakObject.php b/src/Snak/SnakObject.php
+--- a/src/Snak/SnakObject.php	2026-10-23 20:22:02.112811020 +0200
++++ b/src/Snak/SnakObject.php	2026-10-23 20:22:02.193811640 +0200
+@@ -92,6 +92,24 @@
+ 	}
+ 
+ 	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.serialize
++	 *
++	 * @return array
++	 */
++	public function __serialize(): array {
++		return [ $this->serialize() ];
++	}
++
++	/**
++	 * @see https://www.php.net/manual/en/language.oop5.magic.php#object.unserialize
++	 *
++	 * @param array $data
++	 */
++	public function __unserialize( array $data ): void {
++		$this->unserialize( $data[0] );
++	}
++
++	/**
+ 	 * @see Serializable::serialize
+ 	 *
+ 	 * @since 7.0 serialization format changed in an incompatible way
