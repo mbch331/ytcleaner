@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-/www/python/venv/
+/venv/
 data/*
 !data/.gitkeep
 log/*

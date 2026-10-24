@@ -8,7 +8,7 @@ ignore = ["E501"]  # line length wordt door Black afgehandeld
 
 [tool.ruff]
 target-version = "py313"
-exclude = [".venv/*", "venv/*", "www/python/venv/*"]
+exclude = [".venv/*", "venv/*"]
 
 [tool.mypy]
 python_version = "3.13"
@@ -16,7 +16,6 @@ strict = false
 warn_unused_ignores = true
 warn_redundant_casts = true
 disallow_untyped_defs = false
-exclude = ["www/python/venv/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

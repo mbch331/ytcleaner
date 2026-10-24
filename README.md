@@ -9,12 +9,12 @@ removed from a reference; a reference that becomes empty is removed.
 Values that can't be checked (YouTube errors) are left alone and listed in
 the result mail.
 
-Only dependencies: `requests` and `flask` (for the logfile webpage).
+Only dependency: `requests`.
 
 ## Running locally
 
-    python3 -m venv www/python/venv
-    www/python/venv/bin/pip install -r requirements.txt
+    python3 -m venv venv
+    venv/bin/pip install -r requirements.txt
     ./run.sh --dry-run          # no edits, no log, no mail
     python3 -m unittest
 
@@ -24,9 +24,9 @@ A real run needs a bot password (Special:BotPasswords):
 
 ## Development
 
-    www/python/venv/bin/pip install -r requirements-dev.txt
-    www/python/venv/bin/pre-commit install    # ruff, black, mypy, pytest
-    www/python/venv/bin/pre-commit run --all-files
+    venv/bin/pip install -r requirements-dev.txt
+    venv/bin/pre-commit install    # ruff, black, mypy, pytest
+    venv/bin/pre-commit run --all-files
 
 Bitbucket Pipelines runs the same checks on every push.
 
@@ -43,9 +43,6 @@ The repository is checked out as the tool's home directory.
 
     # scheduled job (00:00 and 12:00 Europe/Amsterdam)
     toolforge jobs load jobs.yaml
-
-    # logfile webpage (www/python/src/app.py)
-    webservice python3.13 start
 
 Corrections are logged to `data/ytcleaner.tsv` (override the directory with
 `YTCLEANER_DATA_DIR`).

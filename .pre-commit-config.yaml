@@ -18,7 +18,6 @@ repos:
           - --ignore-missing-imports
         additional_dependencies:
           - types-requests>=2.32
-          - flask>=2.2
 
   - repo: local
     hooks:
