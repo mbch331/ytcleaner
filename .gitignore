@@ -25,3 +25,20 @@ ytcleaner.tsv
 ytcleaner.tsv.*
 php.ini
 nbproject/private/
+
+# Toolforge home directory
+.bash_history
+.bash_profile
+.profile
+.description
+.joe_state
+.kube/
+.ssh/
+.vim/
+.viminfo
+.composer/
+guzzlehttp/
+error.log
+service.log
+service.manifest
+myjobs.yaml
