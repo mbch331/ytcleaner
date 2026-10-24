@@ -1,0 +1,175 @@
+"""Minimal Wikidata SPARQL and Action API client."""
+
+import json
+import logging
+import re
+import time
+
+import requests
+
+from . import config
+
+log = logging.getLogger(__name__)
+
+GUID_RE = re.compile(
+    r"^(.+)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
+    re.IGNORECASE,
+)
+
+
+class ApiError(Exception):
+    def __init__(self, code: str, info: str):
+        super().__init__(f"{code}: {info}")
+        self.code = code
+        self.info = info
+
+
+def new_session() -> requests.Session:
+    session = requests.Session()
+    session.headers["User-Agent"] = config.USER_AGENT
+    return session
+
+
+def sparql(session: requests.Session, query: str) -> list[dict]:
+    resp = session.get(
+        config.SPARQL_URL,
+        params={"query": query, "format": "json"},
+        timeout=120,
+    )
+    resp.raise_for_status()
+    return resp.json()["results"]["bindings"]
+
+
+def statement_guid(statement_uri: str) -> str:
+    """http://www.wikidata.org/entity/statement/Q1-abc... -> Q1$abc..."""
+    node = statement_uri.rsplit("/", 1)[-1]
+    m = GUID_RE.match(node)
+    if not m:
+        raise ValueError(f"Not a statement URI: {statement_uri}")
+    return f"{m.group(1)}${m.group(2)}"
+
+
+class WikidataApi:
+    MAX_LAG_RETRIES = 5
+
+    def __init__(self, session: requests.Session, url: str = config.API_URL):
+        self.session = session
+        self.url = url
+        self._csrf: str | None = None
+
+    def _request(self, method: str, params: dict) -> dict:
+        params = {**params, "format": "json", "formatversion": "2"}
+        for _ in range(self.MAX_LAG_RETRIES):
+            if method == "GET":
+                resp = self.session.get(self.url, params=params, timeout=60)
+            else:
+                resp = self.session.post(self.url, data=params, timeout=60)
+            resp.raise_for_status()
+            data = resp.json()
+            error = data.get("error")
+            if not error:
+                return data
+            if error.get("code") == "maxlag":
+                delay = int(resp.headers.get("Retry-After", "5"))
+                log.info("maxlag, retrying in %ds", delay)
+                time.sleep(delay)
+                continue
+            raise ApiError(error.get("code", "unknown"), error.get("info", ""))
+        raise ApiError("maxlag", "Server lagged too long")
+
+    def _token(self, kind: str) -> str:
+        data = self._request("GET", {"action": "query", "meta": "tokens", "type": kind})
+        return data["query"]["tokens"][f"{kind}token"]
+
+    def login(self, user: str, password: str) -> None:
+        data = self._request("POST", {
+            "action": "login",
+            "lgname": user,
+            "lgpassword": password,
+            "lgtoken": self._token("login"),
+        })
+        result = data["login"]
+        if result.get("result") != "Success":
+            raise ApiError("login-failed", result.get("reason", str(result)))
+        self._csrf = None
+
+    def _edit(self, params: dict) -> dict:
+        if self._csrf is None:
+            self._csrf = self._token("csrf")
+        params = {**params, "bot": "1", "assert": "user", "maxlag": "5"}
+        retried_warning = retried_token = False
+        while True:
+            try:
+                return self._request("POST", {**params, "token": self._csrf})
+            except ApiError as e:
+                # An AbuseFilter warning is accepted when the edit is resubmitted
+                if e.code.startswith("abusefilter-warning") and not retried_warning:
+                    retried_warning = True
+                elif e.code == "badtoken" and not retried_token:
+                    retried_token = True
+                    self._csrf = self._token("csrf")
+                else:
+                    raise
+
+    def set_claim_value(self, guid: str, value: str, summary: str) -> dict:
+        return self._edit({
+            "action": "wbsetclaimvalue",
+            "claim": guid,
+            "snaktype": "value",
+            "value": json.dumps(value),
+            "summary": summary,
+        })
+
+    def remove_claim(self, guid: str, summary: str) -> dict:
+        return self._edit({
+            "action": "wbremoveclaims",
+            "claims": guid,
+            "summary": summary,
+        })
+
+    def get_claim(self, guid: str) -> dict | None:
+        data = self._request("GET", {"action": "wbgetclaims", "claim": guid})
+        for statements in data.get("claims", {}).values():
+            if statements:
+                return statements[0]
+        return None
+
+    def set_qualifier(self, guid: str, snak_hash: str, prop: str, value: str,
+                      summary: str) -> dict:
+        return self._edit({
+            "action": "wbsetqualifier",
+            "claim": guid,
+            "snakhash": snak_hash,
+            "property": prop,
+            "snaktype": "value",
+            "value": json.dumps(value),
+            "summary": summary,
+        })
+
+    def remove_qualifier(self, guid: str, snak_hash: str, summary: str) -> dict:
+        return self._edit({
+            "action": "wbremovequalifiers",
+            "claim": guid,
+            "qualifiers": snak_hash,
+            "summary": summary,
+        })
+
+    def set_reference(self, guid: str, ref_hash: str, snaks: dict,
+                      order: list[str], summary: str) -> dict:
+        """Replaces all snaks of the reference."""
+        return self._edit({
+            "action": "wbsetreference",
+            "statement": guid,
+            "reference": ref_hash,
+            "snaks": json.dumps(snaks),
+            "snaks-order": json.dumps(order),
+            "summary": summary,
+        })
+
+    def remove_reference(self, guid: str, ref_hash: str, summary: str) -> dict:
+        return self._edit({
+            "action": "wbremovereferences",
+            "statement": guid,
+            "references": ref_hash,
+            "summary": summary,
+        })

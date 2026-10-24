@@ -1,0 +1,228 @@
+import unittest
+from unittest import mock
+
+from ytcleaner import youtube
+from ytcleaner.cleaner import Cleaner
+from ytcleaner.wikidata import ApiError, statement_guid
+
+CHANNEL = "UCdGMGx9dmSSYTOh1896g2wQ"
+CHANNEL_PAGE = (
+    '<html><head><meta property="og:url" '
+    f'content="https://www.youtube.com/channel/{CHANNEL}"></head></html>'
+)
+
+
+def response(status=200, text=""):
+    r = mock.Mock(status_code=status, text=text, ok=200 <= status < 400)
+    return r
+
+
+def row(value, snak="mainsnak", vtype="literal", entity="Q42"):
+    return {
+        "item": {"type": "uri", "value": f"http://www.wikidata.org/entity/{entity}"},
+        "YouTube": {"type": vtype, "value": value},
+        "YouTubeEntity": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/statement/"
+                     f"{entity}-0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e",
+        },
+        "snak": {"type": "literal", "value": snak},
+    }
+
+
+class ResolveTest(unittest.TestCase):
+    def setUp(self):
+        self.session = mock.Mock()
+
+    def test_channel_id_in_value(self):
+        url = f"https://www.youtube.com/channel/{CHANNEL}/videos"
+        self.assertEqual(youtube.resolve_channel_id(url, self.session), CHANNEL)
+        self.session.get.assert_not_called()
+
+    def test_video_is_removed(self):
+        self.assertEqual(
+            youtube.resolve_channel_id("https://www.youtube.com/watch?v=abc", self.session), ""
+        )
+
+    def test_handle_is_fetched(self):
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.assertEqual(youtube.resolve_channel_id("@iae_break", self.session), CHANNEL)
+        self.assertEqual(self.session.get.call_args.args[0], "https://www.youtube.com/@iae_break")
+
+    def test_full_url_is_fetched_as_is(self):
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        youtube.resolve_channel_id("https://www.youtube.com/@Umaralyani", self.session)
+        self.assertEqual(self.session.get.call_args.args[0], "https://www.youtube.com/@Umaralyani")
+
+    def test_name_with_spaces(self):
+        self.assertEqual(youtube.page_url("Museum Multatuli"),
+                         "https://www.youtube.com/Museum+Multatuli")
+
+    def test_not_found_is_removed(self):
+        self.session.get.return_value = response(404)
+        self.assertEqual(youtube.resolve_channel_id("nobody", self.session), "")
+
+    def test_page_without_channel_is_skipped(self):
+        self.session.get.return_value = response(text="<html></html>")
+        self.assertIsNone(youtube.resolve_channel_id("something", self.session))
+
+    def test_server_error_raises(self):
+        self.session.get.return_value = response(503)
+        with self.assertRaises(youtube.ChannelLookupError):
+            youtube.resolve_channel_id("something", self.session)
+
+
+class GuidTest(unittest.TestCase):
+    def test_item(self):
+        self.assertEqual(
+            statement_guid("http://www.wikidata.org/entity/statement/"
+                           "Q42-0E2F5AB4-4A1B-8F3C-1D2E-3F4A5B6C7D8E"),
+            "Q42$0E2F5AB4-4A1B-8F3C-1D2E-3F4A5B6C7D8E",
+        )
+
+    def test_lexeme_form(self):
+        self.assertEqual(
+            statement_guid("http://www.wikidata.org/entity/statement/"
+                           "L7-F2-0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e"),
+            "L7-F2$0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e",
+        )
+
+
+class CleanerTest(unittest.TestCase):
+    GUID = "Q42$0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e"
+
+    def setUp(self):
+        self.session = mock.Mock()
+        self.api = mock.Mock()
+        self.tsv = mock.Mock()
+        self.cleaner = Cleaner(self.session, self.api, self.tsv)
+
+    def test_update(self):
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.cleaner.run([row("@iae_break")])
+        self.api.set_claim_value.assert_called_once_with(self.GUID, CHANNEL, mock.ANY)
+        self.tsv.write.assert_called_once_with("Q42", "@iae_break", CHANNEL, "Succeeded")
+
+    def test_no_value_is_removed(self):
+        self.cleaner.run([row("http://www.wikidata.org/prop/novalue/P2397", vtype="uri")])
+        self.api.remove_claim.assert_called_once_with(self.GUID, mock.ANY)
+
+    def test_lookup_error_does_not_edit(self):
+        self.session.get.return_value = response(500)
+        report = self.cleaner.run([row("someone")])
+        self.api.set_claim_value.assert_not_called()
+        self.api.remove_claim.assert_not_called()
+        self.assertIn("Skipped", report.lines[0])
+
+    def test_api_error_is_logged(self):
+        self.api.remove_claim.side_effect = ApiError("no-such-claim", "gone")
+        self.session.get.return_value = response(404)
+        report = self.cleaner.run([row("nobody")])
+        self.tsv.write.assert_called_once_with("Q42", "nobody", "", "no-such-claim: gone")
+        self.assertIn("failed", report.lines[0])
+
+    def test_duplicate_statement_is_processed_once(self):
+        self.session.get.return_value = response(404)
+        self.cleaner.run([row("nobody"), row("nobody")])
+        self.assertEqual(self.api.remove_claim.call_count, 1)
+
+    def test_dry_run(self):
+        self.session.get.return_value = response(404)
+        report = Cleaner(self.session, self.api, None, dry_run=True).run([row("nobody")])
+        self.api.remove_claim.assert_not_called()
+        self.assertIn("[dry run]", report.lines[0])
+
+
+def p2397(value=None, hash_="h1"):
+    if value is None:
+        return {"snaktype": "novalue", "property": "P2397", "hash": hash_}
+    return {"snaktype": "value", "property": "P2397", "hash": hash_,
+            "datatype": "external-id",
+            "datavalue": {"value": value, "type": "string"}}
+
+
+URL_SNAK = {"snaktype": "value", "property": "P854", "hash": "u1", "datatype": "url",
+            "datavalue": {"value": "https://example.org", "type": "string"}}
+
+
+class NonMainSnakTest(unittest.TestCase):
+    GUID = CleanerTest.GUID
+
+    def setUp(self):
+        self.session = mock.Mock()
+        self.api = mock.Mock()
+        self.cleaner = Cleaner(self.session, self.api, mock.Mock())
+
+    def statement(self, qualifiers=(), references=()):
+        self.api.get_claim.return_value = {
+            "qualifiers": {"P2397": list(qualifiers)} if qualifiers else {},
+            "references": list(references),
+        }
+
+    def test_qualifier_is_updated(self):
+        self.statement(qualifiers=[p2397("@iae_break", "qh"), p2397(CHANNEL, "ok")])
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.cleaner.run([row("@iae_break", snak="qualifier")])
+        self.api.set_qualifier.assert_called_once_with(
+            self.GUID, "qh", "P2397", CHANNEL, mock.ANY)
+
+    def test_qualifier_without_channel_is_removed(self):
+        self.statement(qualifiers=[p2397(None, "qh")])
+        self.cleaner.run([row("novalue", snak="qualifier", vtype="uri")])
+        self.api.remove_qualifier.assert_called_once_with(self.GUID, "qh", mock.ANY)
+
+    def test_reference_value_is_replaced_keeping_other_snaks(self):
+        self.statement(references=[{
+            "hash": "rh", "snaks": {"P854": [URL_SNAK], "P2397": [p2397("@iae_break")]},
+            "snaks-order": ["P854", "P2397"],
+        }])
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.cleaner.run([row("@iae_break", snak="reference")])
+        guid, ref_hash, snaks, order, _ = self.api.set_reference.call_args.args
+        self.assertEqual((guid, ref_hash, order), (self.GUID, "rh", ["P854", "P2397"]))
+        self.assertEqual(snaks["P2397"][0]["datavalue"]["value"], CHANNEL)
+        self.assertEqual(snaks["P854"][0]["datavalue"]["value"], "https://example.org")
+        self.assertNotIn("hash", snaks["P854"][0])
+
+    def test_unfixable_snak_is_dropped_from_reference(self):
+        self.statement(references=[{
+            "hash": "rh", "snaks": {"P854": [URL_SNAK], "P2397": [p2397("nobody")]},
+            "snaks-order": ["P854", "P2397"],
+        }])
+        self.session.get.return_value = response(404)
+        self.cleaner.run([row("nobody", snak="reference")])
+        _, _, snaks, order, _ = self.api.set_reference.call_args.args
+        self.assertEqual(list(snaks), ["P854"])
+        self.assertEqual(order, ["P854"])
+        self.api.remove_reference.assert_not_called()
+
+    def test_empty_reference_is_removed(self):
+        self.statement(references=[{
+            "hash": "rh", "snaks": {"P2397": [p2397("nobody")]}, "snaks-order": ["P2397"],
+        }])
+        self.session.get.return_value = response(404)
+        self.cleaner.run([row("nobody", snak="reference")])
+        self.api.remove_reference.assert_called_once_with(self.GUID, "rh", mock.ANY)
+        self.api.set_reference.assert_not_called()
+
+    def test_reference_left_alone_on_lookup_error(self):
+        self.statement(references=[{
+            "hash": "rh", "snaks": {"P2397": [p2397("someone")]}, "snaks-order": ["P2397"],
+        }])
+        self.session.get.return_value = response(503)
+        self.cleaner.run([row("someone", snak="reference")])
+        self.api.set_reference.assert_not_called()
+        self.api.remove_reference.assert_not_called()
+
+    def test_removed_statement_is_not_revisited(self):
+        self.session.get.return_value = response(404)
+        self.cleaner.run([row("nobody", snak="qualifier"), row("nobody")])
+        self.api.remove_claim.assert_called_once()
+        self.api.get_claim.assert_not_called()
+
+    def test_empty(self):
+        self.assertEqual(self.cleaner.run([]).lines, ["Geen resultaten"])
+
+
+if __name__ == "__main__":
+    unittest.main()

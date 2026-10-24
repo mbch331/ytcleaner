@@ -1,2 +1,0 @@
-0 0,1,2,22,23 * * * [ "$(TZ=Europe/Berlin date +\%H)" = "00" ] && jsub  -o $HOME/log -e $HOME/log -once $HOME/cleaner.sh > /dev/null 2>&1
-0 10,11,12,13,14 * * * [ "$(TZ=Europe/Berlin date +\%H)" = "12" ] && jsub  -o $HOME/log -e $HOME/log -once $HOME/cleaner.sh >/dev/null 2>&1
