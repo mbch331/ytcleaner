@@ -43,16 +43,22 @@ def extract_channel_id(html: str) -> str | None:
     return None
 
 
-def page_url(value: str) -> str:
+def page_urls(value: str) -> list[str]:
+    """Candidate pages for a value, most likely first."""
     if YOUTUBE_URL_RE.match(value):
-        return value
-    return "https://www.youtube.com/" + quote_plus(value, safe="/@")
+        return [value]
+    base = "https://www.youtube.com/"
+    path = quote_plus(value.lstrip("/"), safe="/@")
+    if "/" in path or path.startswith("@"):
+        return [base + path]
+    # A bare name can be a handle without @, a legacy custom URL or a username
+    return [base + p for p in (f"@{path}", path, f"user/{path}", f"c/{path}")]
 
 
 def resolve_channel_id(value: str, session: requests.Session) -> str | None:
     """
     Returns the channel id, '' when the value is unfixable (should be
-    removed), or None when the page exists but shows no channel (skip).
+    removed), or None when a page exists but shows no channel (skip).
     Raises ChannelLookupError on network/server errors.
     """
     value = value.strip()
@@ -62,13 +68,19 @@ def resolve_channel_id(value: str, session: requests.Session) -> str | None:
     if VIDEO_RE.search(value):
         return ""
 
-    url = page_url(value)
-    try:
-        resp = session.get(url, cookies=CONSENT_COOKIES, timeout=30)
-    except requests.RequestException as e:
-        raise ChannelLookupError(f"{url}: {e}") from e
-    if resp.status_code in (404, 410):
-        return ""
-    if not resp.ok:
-        raise ChannelLookupError(f"{url}: HTTP {resp.status_code}")
-    return extract_channel_id(resp.text)
+    found_page = False
+    for url in page_urls(value):
+        try:
+            resp = session.get(url, cookies=CONSENT_COOKIES, timeout=30)
+        except requests.RequestException as e:
+            raise ChannelLookupError(f"{url}: {e}") from e
+        if resp.status_code in (404, 410):
+            continue
+        if not resp.ok:
+            raise ChannelLookupError(f"{url}: HTTP {resp.status_code}")
+        channel_id = extract_channel_id(resp.text)
+        if channel_id:
+            return channel_id
+        found_page = True
+    # Only remove when none of the candidate pages exist
+    return None if found_page else ""

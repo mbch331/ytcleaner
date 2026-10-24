@@ -63,11 +63,38 @@ class ResolveTest(unittest.TestCase):
             self.session.get.call_args.args[0], "https://www.youtube.com/@Umaralyani"
         )
 
-    def test_name_with_spaces(self):
+    def test_bare_name_candidates(self):
         self.assertEqual(
-            youtube.page_url("Museum Multatuli"),
-            "https://www.youtube.com/Museum+Multatuli",
+            youtube.page_urls("Museum Multatuli"),
+            [
+                "https://www.youtube.com/@Museum+Multatuli",
+                "https://www.youtube.com/Museum+Multatuli",
+                "https://www.youtube.com/user/Museum+Multatuli",
+                "https://www.youtube.com/c/Museum+Multatuli",
+            ],
         )
+
+    def test_path_is_used_as_is(self):
+        self.assertEqual(
+            youtube.page_urls("user/google"), ["https://www.youtube.com/user/google"]
+        )
+
+    def test_handle_without_at(self):
+        # youtube.com/nuriaanyo is a 404, youtube.com/@nuriaanyo exists
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.assertEqual(youtube.resolve_channel_id("nuriaanyo", self.session), CHANNEL)
+        self.assertEqual(
+            self.session.get.call_args.args[0], "https://www.youtube.com/@nuriaanyo"
+        )
+
+    def test_legacy_name_after_missing_handle(self):
+        self.session.get.side_effect = [response(404), response(text=CHANNEL_PAGE)]
+        self.assertEqual(youtube.resolve_channel_id("google", self.session), CHANNEL)
+
+    def test_bare_name_removed_only_when_all_candidates_missing(self):
+        self.session.get.return_value = response(404)
+        self.assertEqual(youtube.resolve_channel_id("nobody", self.session), "")
+        self.assertEqual(self.session.get.call_count, 4)
 
     def test_not_found_is_removed(self):
         self.session.get.return_value = response(404)
