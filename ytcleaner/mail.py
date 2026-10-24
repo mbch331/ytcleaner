@@ -30,7 +30,8 @@ def send(subject: str, body: str, html_body: str | None = None) -> None:
 
 def send_result(lines: list[str]) -> None:
     body_html = "".join(f"<p>{line}</p>" for line in lines)
-    send("YTCleaner result log", "\n".join(_strip_tags(l) for l in lines), body_html)
+    body_text = "\n".join(_strip_tags(line) for line in lines)
+    send("YTCleaner result log", body_text, body_html)
 
 
 def send_error(text: str) -> None:

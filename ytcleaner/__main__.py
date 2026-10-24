@@ -15,11 +15,17 @@ log = logging.getLogger("ytcleaner")
 
 def parse_args(argv):
     p = argparse.ArgumentParser(prog="ytcleaner", description=__doc__)
-    p.add_argument("--dry-run", action="store_true",
-                   help="do not edit Wikidata, write the log or send mail")
-    p.add_argument("--only-at-hours", metavar="H,H",
-                   help="exit unless the hour in Europe/Amsterdam is one of these "
-                        "(the scheduler runs in UTC)")
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="do not edit Wikidata, write the log or send mail",
+    )
+    p.add_argument(
+        "--only-at-hours",
+        metavar="H,H",
+        help="exit unless the hour in Europe/Amsterdam is one of these "
+        "(the scheduler runs in UTC)",
+    )
     p.add_argument("--query", default=config.QUERY_FILE, help="SPARQL query file")
     p.add_argument("-v", "--verbose", action="store_true")
     return p.parse_args(argv)

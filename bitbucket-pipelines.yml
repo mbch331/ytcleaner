@@ -1,0 +1,19 @@
+image: python:3.13  # gelijk aan de Toolforge image
+
+definitions:
+  caches:
+    pip: ~/.cache/pip
+    pre-commit: ~/.cache/pre-commit
+
+pipelines:
+  default:
+    - step:
+        name: Lint, Type & Test
+        caches:
+          - pip
+          - pre-commit
+        script:
+          - pip install -r requirements-dev.txt
+          # pytest draait hieronder apart, dus niet ook via pre-commit
+          - SKIP=pytest pre-commit run --all-files --show-diff-on-failure
+          - pytest

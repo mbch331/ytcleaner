@@ -164,11 +164,21 @@ class Cleaner:
         if channel_id is None or channel_id == old:
             return
         if channel_id:
-            ok = self._edit(entity_id, old, channel_id, "Updating", lambda: (
-                self.api.set_claim_value(guid, channel_id, SUMMARY_UPDATE)))
+            ok = self._edit(
+                entity_id,
+                old,
+                channel_id,
+                "Updating",
+                lambda: (self.api.set_claim_value(guid, channel_id, SUMMARY_UPDATE)),
+            )
         else:
-            ok = self._edit(entity_id, old, "", "Removing", lambda: (
-                self.api.remove_claim(guid, SUMMARY_REMOVE)))
+            ok = self._edit(
+                entity_id,
+                old,
+                "",
+                "Removing",
+                lambda: (self.api.remove_claim(guid, SUMMARY_REMOVE)),
+            )
             if ok:
                 self._removed.add(guid)
 
@@ -202,12 +212,33 @@ class Cleaner:
         if channel_id is None:
             return
         if channel_id:
-            self._edit(entity_id, old, channel_id, "Updating qualifier on", lambda: (
-                self.api.set_qualifier(guid, snak["hash"], config.PROPERTY,
-                                       channel_id, SUMMARY_UPDATE_QUALIFIER)))
+            self._edit(
+                entity_id,
+                old,
+                channel_id,
+                "Updating qualifier on",
+                lambda: (
+                    self.api.set_qualifier(
+                        guid,
+                        snak["hash"],
+                        config.PROPERTY,
+                        channel_id,
+                        SUMMARY_UPDATE_QUALIFIER,
+                    )
+                ),
+            )
         else:
-            self._edit(entity_id, old, "", "Removing qualifier from", lambda: (
-                self.api.remove_qualifier(guid, snak["hash"], SUMMARY_REMOVE_QUALIFIER)))
+            self._edit(
+                entity_id,
+                old,
+                "",
+                "Removing qualifier from",
+                lambda: (
+                    self.api.remove_qualifier(
+                        guid, snak["hash"], SUMMARY_REMOVE_QUALIFIER
+                    )
+                ),
+            )
 
     def fix_reference(self, entity_id: str, guid: str, reference: dict) -> None:
         snaks = reference.get("snaks", {})
@@ -238,17 +269,44 @@ class Cleaner:
 
         if new_snaks:
             order = [p for p in reference.get("snaks-order", snaks) if p in new_snaks]
-            summary = (SUMMARY_UPDATE_REFERENCE if any(n for _, n in changes)
-                       else SUMMARY_REMOVE_REFERENCE)
-            self._edit(entity_id, old, new, "Updating reference on", lambda: (
-                self.api.set_reference(guid, reference["hash"], new_snaks, order, summary)))
+            summary = (
+                SUMMARY_UPDATE_REFERENCE
+                if any(n for _, n in changes)
+                else SUMMARY_REMOVE_REFERENCE
+            )
+            self._edit(
+                entity_id,
+                old,
+                new,
+                "Updating reference on",
+                lambda: (
+                    self.api.set_reference(
+                        guid, reference["hash"], new_snaks, order, summary
+                    )
+                ),
+            )
         else:
             # Nothing left in the reference
-            self._edit(entity_id, old, "", "Removing reference from", lambda: (
-                self.api.remove_reference(guid, reference["hash"], SUMMARY_REMOVE_REFERENCE)))
+            self._edit(
+                entity_id,
+                old,
+                "",
+                "Removing reference from",
+                lambda: (
+                    self.api.remove_reference(
+                        guid, reference["hash"], SUMMARY_REMOVE_REFERENCE
+                    )
+                ),
+            )
 
-    def _edit(self, entity_id: str, old: str, new: str, action: str,
-              call: Callable[[], object]) -> bool:
+    def _edit(
+        self,
+        entity_id: str,
+        old: str,
+        new: str,
+        action: str,
+        call: Callable[[], object],
+    ) -> bool:
         link = entity_link(entity_id)
         if self.dry_run:
             self.report.add(

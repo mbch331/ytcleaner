@@ -82,12 +82,15 @@ class WikidataApi:
         return data["query"]["tokens"][f"{kind}token"]
 
     def login(self, user: str, password: str) -> None:
-        data = self._request("POST", {
-            "action": "login",
-            "lgname": user,
-            "lgpassword": password,
-            "lgtoken": self._token("login"),
-        })
+        data = self._request(
+            "POST",
+            {
+                "action": "login",
+                "lgname": user,
+                "lgpassword": password,
+                "lgtoken": self._token("login"),
+            },
+        )
         result = data["login"]
         if result.get("result") != "Success":
             raise ApiError("login-failed", result.get("reason", str(result)))
@@ -112,20 +115,24 @@ class WikidataApi:
                     raise
 
     def set_claim_value(self, guid: str, value: str, summary: str) -> dict:
-        return self._edit({
-            "action": "wbsetclaimvalue",
-            "claim": guid,
-            "snaktype": "value",
-            "value": json.dumps(value),
-            "summary": summary,
-        })
+        return self._edit(
+            {
+                "action": "wbsetclaimvalue",
+                "claim": guid,
+                "snaktype": "value",
+                "value": json.dumps(value),
+                "summary": summary,
+            }
+        )
 
     def remove_claim(self, guid: str, summary: str) -> dict:
-        return self._edit({
-            "action": "wbremoveclaims",
-            "claims": guid,
-            "summary": summary,
-        })
+        return self._edit(
+            {
+                "action": "wbremoveclaims",
+                "claims": guid,
+                "summary": summary,
+            }
+        )
 
     def get_claim(self, guid: str) -> dict | None:
         data = self._request("GET", {"action": "wbgetclaims", "claim": guid})
@@ -134,42 +141,52 @@ class WikidataApi:
                 return statements[0]
         return None
 
-    def set_qualifier(self, guid: str, snak_hash: str, prop: str, value: str,
-                      summary: str) -> dict:
-        return self._edit({
-            "action": "wbsetqualifier",
-            "claim": guid,
-            "snakhash": snak_hash,
-            "property": prop,
-            "snaktype": "value",
-            "value": json.dumps(value),
-            "summary": summary,
-        })
+    def set_qualifier(
+        self, guid: str, snak_hash: str, prop: str, value: str, summary: str
+    ) -> dict:
+        return self._edit(
+            {
+                "action": "wbsetqualifier",
+                "claim": guid,
+                "snakhash": snak_hash,
+                "property": prop,
+                "snaktype": "value",
+                "value": json.dumps(value),
+                "summary": summary,
+            }
+        )
 
     def remove_qualifier(self, guid: str, snak_hash: str, summary: str) -> dict:
-        return self._edit({
-            "action": "wbremovequalifiers",
-            "claim": guid,
-            "qualifiers": snak_hash,
-            "summary": summary,
-        })
+        return self._edit(
+            {
+                "action": "wbremovequalifiers",
+                "claim": guid,
+                "qualifiers": snak_hash,
+                "summary": summary,
+            }
+        )
 
-    def set_reference(self, guid: str, ref_hash: str, snaks: dict,
-                      order: list[str], summary: str) -> dict:
+    def set_reference(
+        self, guid: str, ref_hash: str, snaks: dict, order: list[str], summary: str
+    ) -> dict:
         """Replaces all snaks of the reference."""
-        return self._edit({
-            "action": "wbsetreference",
-            "statement": guid,
-            "reference": ref_hash,
-            "snaks": json.dumps(snaks),
-            "snaks-order": json.dumps(order),
-            "summary": summary,
-        })
+        return self._edit(
+            {
+                "action": "wbsetreference",
+                "statement": guid,
+                "reference": ref_hash,
+                "snaks": json.dumps(snaks),
+                "snaks-order": json.dumps(order),
+                "summary": summary,
+            }
+        )
 
     def remove_reference(self, guid: str, ref_hash: str, summary: str) -> dict:
-        return self._edit({
-            "action": "wbremovereferences",
-            "statement": guid,
-            "references": ref_hash,
-            "summary": summary,
-        })
+        return self._edit(
+            {
+                "action": "wbremovereferences",
+                "statement": guid,
+                "references": ref_hash,
+                "summary": summary,
+            }
+        )
