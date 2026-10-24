@@ -50,7 +50,9 @@ def statement_guid(statement_uri: str) -> str:
 
 
 class WikidataApi:
-    MAX_LAG_RETRIES = 5
+    # Wikidata lag often lasts minutes; the job runs twice a day, so waiting is fine
+    MAX_LAG_WAIT = 15 * 60
+    MAX_LAG_DELAY = 120
 
     def __init__(self, session: requests.Session, url: str = config.API_URL):
         self.session = session
@@ -59,7 +61,9 @@ class WikidataApi:
 
     def _request(self, method: str, params: dict) -> dict:
         params = {**params, "format": "json", "formatversion": "2"}
-        for _ in range(self.MAX_LAG_RETRIES):
+        waited = 0
+        delay = 5
+        while True:
             if method == "GET":
                 resp = self.session.get(self.url, params=params, timeout=60)
             else:
@@ -69,13 +73,15 @@ class WikidataApi:
             error = data.get("error")
             if not error:
                 return data
-            if error.get("code") == "maxlag":
-                delay = int(resp.headers.get("Retry-After", "5"))
-                log.info("maxlag, retrying in %ds", delay)
-                time.sleep(delay)
-                continue
-            raise ApiError(error.get("code", "unknown"), error.get("info", ""))
-        raise ApiError("maxlag", "Server lagged too long")
+            if error.get("code") != "maxlag":
+                raise ApiError(error.get("code", "unknown"), error.get("info", ""))
+            if waited >= self.MAX_LAG_WAIT:
+                raise ApiError("maxlag", f"Server lagged too long (waited {waited}s)")
+            delay = max(delay, int(resp.headers.get("Retry-After", "5")))
+            log.info("maxlag (%s), retrying in %ds", error.get("info", ""), delay)
+            time.sleep(delay)
+            waited += delay
+            delay = min(delay * 2, self.MAX_LAG_DELAY)
 
     def _token(self, kind: str) -> str:
         data = self._request("GET", {"action": "query", "meta": "tokens", "type": kind})

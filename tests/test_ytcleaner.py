@@ -3,7 +3,7 @@ from unittest import mock
 
 from ytcleaner import youtube
 from ytcleaner.cleaner import Cleaner
-from ytcleaner.wikidata import ApiError, statement_guid
+from ytcleaner.wikidata import ApiError, WikidataApi, statement_guid
 
 CHANNEL = "UCdGMGx9dmSSYTOh1896g2wQ"
 CHANNEL_PAGE = (
@@ -100,6 +100,38 @@ class GuidTest(unittest.TestCase):
                 "L7-F2-0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e"
             ),
             "L7-F2$0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e",
+        )
+
+
+def api_response(data, headers=None):
+    r = mock.Mock(headers=headers or {})
+    r.json.return_value = data
+    return r
+
+
+LAGGED = {"error": {"code": "maxlag", "info": "Waiting for 10.0.0.1: 8 seconds lagged"}}
+
+
+@mock.patch("ytcleaner.wikidata.time.sleep")
+class MaxlagTest(unittest.TestCase):
+    def test_retries_until_lag_is_gone(self, sleep):
+        session = mock.Mock()
+        session.get.side_effect = [
+            api_response(LAGGED),
+            api_response(LAGGED),
+            api_response({"ok": True}),
+        ]
+        self.assertEqual(WikidataApi(session)._request("GET", {}), {"ok": True})
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10])
+
+    def test_gives_up_after_max_wait(self, sleep):
+        session = mock.Mock()
+        session.get.return_value = api_response(LAGGED)
+        with self.assertRaises(ApiError) as cm:
+            WikidataApi(session)._request("GET", {})
+        self.assertEqual(cm.exception.code, "maxlag")
+        self.assertGreaterEqual(
+            sum(c.args[0] for c in sleep.call_args_list), WikidataApi.MAX_LAG_WAIT
         )
 
 
