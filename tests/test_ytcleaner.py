@@ -2,6 +2,7 @@ import unittest
 from unittest import mock
 
 from ytcleaner import youtube
+from ytcleaner.check_removals import Removal, read_removals
 from ytcleaner.cleaner import Cleaner
 from ytcleaner.wikidata import ApiError, WikidataApi, statement_guid
 
@@ -336,6 +337,29 @@ class NonMainSnakTest(unittest.TestCase):
 
     def test_empty(self):
         self.assertEqual(self.cleaner.run([]).lines, ["Geen resultaten"])
+
+
+class ReadRemovalsTest(unittest.TestCase):
+    LINES = [
+        "2018-11-02 13:01 CET\tQ1$4f72d3c4\tIRLlull\t\tSucceeded\n",
+        "Message: continuation of a multi-line error\n",
+        "2024-05-28 14:00 CEST\tQ97195136\tMuseum Multatuli\t\tSucceeded\n",
+        "2024-05-29 14:00 CEST\tQ2\t@x\tUCrQ_gVJvIHxN6JHd2bmpxgw\tSucceeded\n",
+        "2024-05-29 14:00 CEST\tQ3\tfoo\t\tNo revision\n",
+    ]
+
+    def test_only_successful_removals(self):
+        self.assertEqual(
+            list(read_removals(self.LINES)),
+            [
+                Removal("2018-11-02 13:01 CET", "Q1", "IRLlull"),
+                Removal("2024-05-28 14:00 CEST", "Q97195136", "Museum Multatuli"),
+            ],
+        )
+
+    def test_since(self):
+        removals = list(read_removals(self.LINES, since="2024-01-01"))
+        self.assertEqual([r.entity_id for r in removals], ["Q97195136"])
 
 
 if __name__ == "__main__":
