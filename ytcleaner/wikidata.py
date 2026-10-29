@@ -135,7 +135,7 @@ class WikidataApi:
         return self._edit(
             {
                 "action": "wbremoveclaims",
-                "claims": guid,
+                "claim": guid,
                 "summary": summary,
             }
         )
