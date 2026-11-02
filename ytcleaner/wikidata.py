@@ -101,11 +101,20 @@ class WikidataApi:
         if result.get("result") != "Success":
             raise ApiError("login-failed", result.get("reason", str(result)))
         self._csrf = None
+        info = self._request(
+            "GET", {"action": "query", "meta": "userinfo", "uiprop": "rights"}
+        )["query"]["userinfo"]
+        if "bot" not in info.get("rights", []):
+            raise ApiError(
+                "no-bot-right",
+                f"{info.get('name')} has no bot right (check account flag "
+                "and the High-volume grant of the bot password)",
+            )
 
     def _edit(self, params: dict) -> dict:
         if self._csrf is None:
             self._csrf = self._token("csrf")
-        params = {**params, "bot": "1", "assert": "user", "maxlag": "5"}
+        params = {**params, "bot": "1", "assert": "bot", "maxlag": "5"}
         retried_warning = retried_token = False
         while True:
             try:
