@@ -1,0 +1,3 @@
+defaults:
+  alerts:
+    notify: true
