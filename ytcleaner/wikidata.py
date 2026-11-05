@@ -30,14 +30,39 @@ def new_session() -> requests.Session:
     return session
 
 
+# WDQS throttles per IP + User-Agent and Toolforge IPs are shared, so a 429
+# (or a transient 5xx) is retried, honouring Retry-After.
+SPARQL_RETRY_STATUSES = {429, 500, 502, 503, 504}
+SPARQL_MAX_WAIT = 15 * 60
+SPARQL_MAX_DELAY = 300
+
+
+def _retry_after(resp: requests.Response, default: int) -> int:
+    try:
+        return max(1, int(resp.headers.get("Retry-After", default)))
+    except ValueError:
+        return default
+
+
 def sparql(session: requests.Session, query: str) -> list[dict]:
-    resp = session.get(
-        config.SPARQL_URL,
-        params={"query": query, "format": "json"},
-        timeout=120,
-    )
-    resp.raise_for_status()
-    return resp.json()["results"]["bindings"]
+    waited = 0
+    delay = 30
+    while True:
+        # POST: the query is too long to be comfortable in a GET URL
+        resp = session.post(
+            config.SPARQL_URL,
+            data={"query": query, "format": "json"},
+            headers={"Accept": "application/sparql-results+json"},
+            timeout=120,
+        )
+        if resp.status_code not in SPARQL_RETRY_STATUSES or waited >= SPARQL_MAX_WAIT:
+            resp.raise_for_status()
+            return resp.json()["results"]["bindings"]
+        delay = min(max(delay, _retry_after(resp, delay)), SPARQL_MAX_DELAY)
+        log.warning("SPARQL HTTP %d, retrying in %ds", resp.status_code, delay)
+        time.sleep(delay)
+        waited += delay
+        delay = min(delay * 2, SPARQL_MAX_DELAY)
 
 
 def statement_guid(statement_uri: str) -> str:
