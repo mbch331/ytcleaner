@@ -38,5 +38,12 @@ def send_error(text: str) -> None:
     send("Error on YTCleaner", text)
 
 
+def send_skipped(reason: str) -> None:
+    send(
+        "YTCleaner run skipped",
+        f"{reason}\n\nNothing was changed; the next scheduled run will try again.",
+    )
+
+
 def _strip_tags(s: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", s))

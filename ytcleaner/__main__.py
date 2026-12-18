@@ -8,7 +8,7 @@ from datetime import datetime
 
 from . import config, mail
 from .cleaner import Cleaner, TsvLog
-from .wikidata import WikidataApi, new_session, sparql
+from .wikidata import ServiceUnavailable, WikidataApi, new_session, sparql
 
 log = logging.getLogger("ytcleaner")
 
@@ -63,6 +63,15 @@ def main(argv=None) -> int:
 
     try:
         run(args)
+    except ServiceUnavailable as e:
+        # Expected now and then; a short notice, no traceback
+        log.warning("Run skipped: %s", e)
+        if not args.dry_run:
+            try:
+                mail.send_skipped(str(e))
+            except Exception:
+                log.exception("Could not send mail")
+        return 0
     except Exception:
         log.exception("YTCleaner failed")
         if not args.dry_run:

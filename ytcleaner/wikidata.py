@@ -24,6 +24,10 @@ class ApiError(Exception):
         self.info = info
 
 
+class ServiceUnavailable(Exception):
+    """A Wikimedia service stayed unreachable; the run is skipped, not failed."""
+
+
 def new_session() -> requests.Session:
     session = requests.Session()
     session.headers["User-Agent"] = config.USER_AGENT
@@ -31,8 +35,11 @@ def new_session() -> requests.Session:
 
 
 # WDQS throttles per IP + User-Agent and Toolforge IPs are shared, so a 429
-# (or a transient 5xx) is retried, honouring Retry-After.
+# (or a transient 5xx) is retried, honouring Retry-After. Timeouts and
+# connection errors are retried as well.
 SPARQL_RETRY_STATUSES = {429, 500, 502, 503, 504}
+SPARQL_RETRY_EXCEPTIONS = (requests.Timeout, requests.ConnectionError)
+SPARQL_TIMEOUT = 120
 SPARQL_MAX_WAIT = 15 * 60
 SPARQL_MAX_DELAY = 300
 
@@ -45,23 +52,45 @@ def _retry_after(resp: requests.Response, default: int) -> int:
 
 
 def sparql(session: requests.Session, query: str) -> list[dict]:
-    waited = 0
+    """
+    Query results. Raises ServiceUnavailable when WDQS keeps timing out or
+    erroring for SPARQL_MAX_WAIT seconds.
+    """
+    start = time.monotonic()
     delay = 30
+    attempts = 0
     while True:
-        # POST: the query is too long to be comfortable in a GET URL
-        resp = session.post(
-            config.SPARQL_URL,
-            data={"query": query, "format": "json"},
-            headers={"Accept": "application/sparql-results+json"},
-            timeout=120,
-        )
-        if resp.status_code not in SPARQL_RETRY_STATUSES or waited >= SPARQL_MAX_WAIT:
-            resp.raise_for_status()
-            return resp.json()["results"]["bindings"]
-        delay = min(max(delay, _retry_after(resp, delay)), SPARQL_MAX_DELAY)
-        log.warning("SPARQL HTTP %d, retrying in %ds", resp.status_code, delay)
+        attempts += 1
+        try:
+            # POST: the query is too long to be comfortable in a GET URL
+            resp = session.post(
+                config.SPARQL_URL,
+                data={"query": query, "format": "json"},
+                headers={"Accept": "application/sparql-results+json"},
+                timeout=SPARQL_TIMEOUT,
+            )
+        except SPARQL_RETRY_EXCEPTIONS as e:
+            if isinstance(e, requests.Timeout):
+                problem = f"no response within {SPARQL_TIMEOUT}s"
+            else:
+                problem = "connection error"
+            retry_after = delay
+        else:
+            if resp.status_code not in SPARQL_RETRY_STATUSES:
+                resp.raise_for_status()
+                return resp.json()["results"]["bindings"]
+            problem = f"HTTP {resp.status_code}"
+            retry_after = _retry_after(resp, delay)
+
+        elapsed = time.monotonic() - start
+        if elapsed >= SPARQL_MAX_WAIT:
+            raise ServiceUnavailable(
+                f"Wikidata Query Service unavailable: {problem} "
+                f"({attempts} attempts in {elapsed / 60:.0f} minutes)"
+            )
+        delay = min(max(delay, retry_after), SPARQL_MAX_DELAY)
+        log.warning("SPARQL %s, retrying in %ds", problem, delay)
         time.sleep(delay)
-        waited += delay
         delay = min(delay * 2, SPARQL_MAX_DELAY)
 
 
