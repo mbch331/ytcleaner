@@ -2,14 +2,21 @@
 
 import re
 from html.parser import HTMLParser
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
 
 import requests
 
 CHANNEL_ID_RE = re.compile(r"UC[-_A-Za-z0-9]{21}[AQgw]")
 CHANNEL_URL_RE = re.compile(r"youtube\.com/channel/(UC[-_A-Za-z0-9]{21}[AQgw])\b")
-YOUTUBE_URL_RE = re.compile(r"^https?://(?:www\.|m\.)?youtube\.com/", re.IGNORECASE)
-VIDEO_RE = re.compile(r"watch\?|playlist\?", re.IGNORECASE)
+# The scheme is optional: values like "youtube.com/@name" occur as well
+YOUTUBE_URL_RE = re.compile(
+    r"^(https?:)?(?://)?(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)/", re.IGNORECASE
+)
+VIDEO_RE = re.compile(
+    r"watch\?|playlist\?|\byoutu\.be/[-_a-z0-9]{11}(?![-_a-z0-9])", re.IGNORECASE
+)
+# First part of a YouTube path that is never a channel name
+PATH_PREFIXES = {"c", "channel", "embed", "live", "playlist", "shorts", "user", "watch"}
 
 # Skip the EU cookie consent interstitial
 CONSENT_COOKIES = {"SOCS": "CAI", "CONSENT": "YES+"}
@@ -45,9 +52,22 @@ def extract_channel_id(html: str) -> str | None:
 
 def page_urls(value: str) -> list[str]:
     """Candidate pages for a value, most likely first."""
-    if YOUTUBE_URL_RE.match(value):
-        return [value]
     base = "https://www.youtube.com/"
+    m = YOUTUBE_URL_RE.match(value)
+    if m:
+        url = value if m.group(1) else "https://" + value.lstrip("/")
+        parts = urlsplit(url)
+        name = parts.path.strip("/")
+        if (
+            not name
+            or "/" in name
+            or name.startswith("@")
+            or name.lower() in PATH_PREFIXES
+            or parts.netloc.lower().endswith("youtu.be")
+        ):
+            return [url]
+        # youtube.com/name can be a 404 while youtube.com/@name exists
+        return [url] + [base + p for p in (f"@{name}", f"user/{name}", f"c/{name}")]
     path = quote_plus(value.lstrip("/"), safe="/@")
     if "/" in path or path.startswith("@"):
         return [base + path]
@@ -82,5 +102,7 @@ def resolve_channel_id(value: str, session: requests.Session) -> str | None:
         if channel_id:
             return channel_id
         found_page = True
+        if YOUTUBE_URL_RE.match(value):
+            break  # A page like youtube.com/premium, not a missing name
     # Only remove when none of the candidate pages exist
     return None if found_page else ""
