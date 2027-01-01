@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, Type & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: "3.13" # gelijk aan de Toolforge image
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # pytest draait hieronder apart, dus niet ook via pre-commit
+      - name: Pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: pytest
+
+      - name: Pytest
+        run: pytest
