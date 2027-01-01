@@ -1,6 +1,7 @@
 """Turn a (wrong) P2397 value into a YouTube channel id."""
 
 import re
+import time
 from html.parser import HTMLParser
 from urllib.parse import quote_plus, unquote, urlsplit
 
@@ -15,6 +16,10 @@ YOUTUBE_URL_RE = re.compile(
 VIDEO_RE = re.compile(
     r"watch\?|playlist\?|\byoutu\.be/[-_a-z0-9]{11}(?![-_a-z0-9])", re.IGNORECASE
 )
+# Only as first part of the path: "@name/shorts/" is a tab of a channel
+VIDEO_PATH_RE = re.compile(
+    rf"(?:{YOUTUBE_URL_RE.pattern}|^/*)(?:shorts|live|embed)/", re.IGNORECASE
+)
 # Query of a share link like "@name?si=abc", but not a name like "Who? Me"
 QUERY_RE = re.compile(r"(?<=.)\?\w+=.*")
 # First part of a YouTube path that is never a channel name
@@ -23,9 +28,15 @@ PATH_PREFIXES = {"c", "channel", "embed", "live", "playlist", "shorts", "user", 
 # Skip the EU cookie consent interstitial
 CONSENT_COOKIES = {"SOCS": "CAI", "CONSENT": "YES+"}
 
+REQUEST_DELAY = 1.0  # seconds before every request to YouTube
+
 
 class ChannelLookupError(Exception):
     """YouTube could not be reached; the value must be left alone."""
+
+
+class YouTubeThrottled(ChannelLookupError):
+    """HTTP 429: further lookups should wait for a next run."""
 
 
 class _CanonicalUrlParser(HTMLParser):
@@ -74,8 +85,18 @@ def page_urls(value: str) -> list[str]:
     path = quote_plus(unquote(name), safe="/@")
     if "/" in path or path.startswith("@"):
         return [base + path]
-    # A bare name can be a handle without @, a legacy custom URL or a username
-    return [base + p for p in (f"@{path}", path, f"user/{path}", f"c/{path}")]
+    # A bare name usually means youtube.com/name, see also above
+    return [base + p for p in (path, f"@{path}", f"user/{path}", f"c/{path}")]
+
+
+def resolve_without_lookup(value: str) -> str | None:
+    """Channel id in the value, '' for a video or playlist, None if unknown."""
+    m = CHANNEL_ID_RE.search(value)
+    if m:
+        return m.group(0)
+    if VIDEO_RE.search(value) or VIDEO_PATH_RE.match(value.strip()):
+        return ""
+    return None
 
 
 def resolve_channel_id(value: str, session: requests.Session) -> str | None:
@@ -85,27 +106,23 @@ def resolve_channel_id(value: str, session: requests.Session) -> str | None:
     Raises ChannelLookupError on network/server errors.
     """
     value = value.strip()
-    m = CHANNEL_ID_RE.search(value)
-    if m:
-        return m.group(0)
-    if VIDEO_RE.search(value):
-        return ""
+    known = resolve_without_lookup(value)
+    if known is not None:
+        return known
 
-    found_page = False
     for url in page_urls(value):
+        time.sleep(REQUEST_DELAY)
         try:
             resp = session.get(url, cookies=CONSENT_COOKIES, timeout=30)
         except requests.RequestException as e:
             raise ChannelLookupError(f"{url}: {e}") from e
         if resp.status_code in (404, 410):
             continue
+        if resp.status_code == 429:
+            raise YouTubeThrottled(f"{url}: HTTP 429")
         if not resp.ok:
             raise ChannelLookupError(f"{url}: HTTP {resp.status_code}")
-        channel_id = extract_channel_id(resp.text)
-        if channel_id:
-            return channel_id
-        found_page = True
-        if YOUTUBE_URL_RE.match(value):
-            break  # A page like youtube.com/premium, not a missing name
+        # No channel: a page like youtube.com/premium, not a missing name
+        return extract_channel_id(resp.text)
     # Only remove when none of the candidate pages exist
-    return None if found_page else ""
+    return ""

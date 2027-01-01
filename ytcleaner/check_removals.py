@@ -24,7 +24,7 @@ import requests
 
 from . import config
 from .wikidata import new_session, sparql
-from .youtube import ChannelLookupError, resolve_channel_id
+from .youtube import ChannelLookupError, YouTubeThrottled, resolve_channel_id
 
 log = logging.getLogger("ytcleaner.check_removals")
 
@@ -108,6 +108,9 @@ def main(argv=None) -> int:
     for n, value in enumerate(values, 1):
         try:
             channel_id = resolve_channel_id(value, session)
+        except YouTubeThrottled as e:
+            log.warning("Stopped after %d of %d values: %s", n - 1, len(values), e)
+            break
         except ChannelLookupError as e:
             log.warning("Lookup failed for %r: %s", value, e)
             channel_id = None

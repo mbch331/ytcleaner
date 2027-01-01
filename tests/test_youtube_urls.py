@@ -48,6 +48,25 @@ class YoutubeUrlTest(unittest.TestCase):
                 self.assertEqual(youtube.resolve_channel_id(value, self.session), "")
         self.session.get.assert_not_called()
 
+    def test_shorts_live_and_embed_are_removed(self):
+        for value in (
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "youtube.com/live/dQw4w9WgXcQ?si=abc",
+            "https://m.youtube.com/embed/dQw4w9WgXcQ",
+            "/shorts/dQw4w9WgXcQ",
+        ):
+            with self.subTest(value):
+                self.assertEqual(youtube.resolve_channel_id(value, self.session), "")
+        self.session.get.assert_not_called()
+
+    def test_shorts_tab_of_a_channel_is_looked_up(self):
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        for value in ("@name/shorts/", "https://www.youtube.com/@name/live/"):
+            with self.subTest(value):
+                self.assertEqual(
+                    youtube.resolve_channel_id(value, self.session), CHANNEL
+                )
+
     def test_other_site_is_not_a_youtube_url(self):
         self.assertEqual(
             youtube.page_urls("notyoutube.com/@name"),
@@ -101,7 +120,7 @@ class YoutubeUrlTest(unittest.TestCase):
         for value, url in (
             ("@name?si=abc123", "https://www.youtube.com/@name"),
             ("/user/foo?sub_confirmation=1", "https://www.youtube.com/user/foo"),
-            ("foo?si=abc&x=1", "https://www.youtube.com/@foo"),
+            ("foo?si=abc&x=1", "https://www.youtube.com/foo"),
         ):
             with self.subTest(value):
                 self.assertEqual(youtube.page_urls(value)[0], url)
@@ -109,10 +128,10 @@ class YoutubeUrlTest(unittest.TestCase):
     def test_other_question_mark_is_part_of_the_name(self):
         # "Who" could be someone else's channel
         self.assertEqual(
-            youtube.page_urls("Who? Me")[0], "https://www.youtube.com/@Who%3F+Me"
+            youtube.page_urls("Who? Me")[0], "https://www.youtube.com/Who%3F+Me"
         )
         self.assertEqual(
-            youtube.page_urls("?v=abc")[0], "https://www.youtube.com/@%3Fv%3Dabc"
+            youtube.page_urls("?v=abc")[0], "https://www.youtube.com/%3Fv%3Dabc"
         )
 
     def test_percent_encoded_name_is_not_encoded_twice(self):
@@ -120,9 +139,7 @@ class YoutubeUrlTest(unittest.TestCase):
         for value in ("@%E3%83%86%E3%82%B9%E3%83%88", "@テスト"):
             with self.subTest(value):
                 self.assertEqual(youtube.page_urls(value), [url])
-        self.assertEqual(
-            youtube.page_urls("100%")[0], "https://www.youtube.com/@100%25"
-        )
+        self.assertEqual(youtube.page_urls("100%")[0], "https://www.youtube.com/100%25")
 
 
 if __name__ == "__main__":
