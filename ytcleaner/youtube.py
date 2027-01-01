@@ -8,8 +8,13 @@ import requests
 
 CHANNEL_ID_RE = re.compile(r"UC[-_A-Za-z0-9]{21}[AQgw]")
 CHANNEL_URL_RE = re.compile(r"youtube\.com/channel/(UC[-_A-Za-z0-9]{21}[AQgw])\b")
-YOUTUBE_URL_RE = re.compile(r"^https?://(?:www\.|m\.)?youtube\.com/", re.IGNORECASE)
-VIDEO_RE = re.compile(r"watch\?|playlist\?", re.IGNORECASE)
+# The scheme is optional: values like "youtube.com/@name" occur as well
+YOUTUBE_URL_RE = re.compile(
+    r"^(https?:)?(?://)?(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)/", re.IGNORECASE
+)
+VIDEO_RE = re.compile(
+    r"watch\?|playlist\?|\byoutu\.be/[-_a-z0-9]{11}(?![-_a-z0-9])", re.IGNORECASE
+)
 
 # Skip the EU cookie consent interstitial
 CONSENT_COOKIES = {"SOCS": "CAI", "CONSENT": "YES+"}
@@ -45,8 +50,9 @@ def extract_channel_id(html: str) -> str | None:
 
 def page_urls(value: str) -> list[str]:
     """Candidate pages for a value, most likely first."""
-    if YOUTUBE_URL_RE.match(value):
-        return [value]
+    m = YOUTUBE_URL_RE.match(value)
+    if m:
+        return [value if m.group(1) else "https://" + value.lstrip("/")]
     base = "https://www.youtube.com/"
     path = quote_plus(value.lstrip("/"), safe="/@")
     if "/" in path or path.startswith("@"):
