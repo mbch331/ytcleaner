@@ -70,8 +70,8 @@ class ResolveTest(unittest.TestCase):
         self.assertEqual(
             youtube.page_urls("Museum Multatuli"),
             [
-                "https://www.youtube.com/@Museum+Multatuli",
                 "https://www.youtube.com/Museum+Multatuli",
+                "https://www.youtube.com/@Museum+Multatuli",
                 "https://www.youtube.com/user/Museum+Multatuli",
                 "https://www.youtube.com/c/Museum+Multatuli",
             ],
@@ -84,14 +84,27 @@ class ResolveTest(unittest.TestCase):
 
     def test_handle_without_at(self):
         # youtube.com/nuriaanyo is a 404, youtube.com/@nuriaanyo exists
-        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.session.get.side_effect = [response(404), response(text=CHANNEL_PAGE)]
         self.assertEqual(youtube.resolve_channel_id("nuriaanyo", self.session), CHANNEL)
         self.assertEqual(
             self.session.get.call_args.args[0], "https://www.youtube.com/@nuriaanyo"
         )
 
-    def test_legacy_name_after_missing_handle(self):
-        self.session.get.side_effect = [response(404), response(text=CHANNEL_PAGE)]
+    def test_bare_name_is_looked_up_as_url_first(self):
+        # @google could be another channel than youtube.com/google
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.assertEqual(youtube.resolve_channel_id("google", self.session), CHANNEL)
+        self.session.get.assert_called_once()
+        self.assertEqual(
+            self.session.get.call_args.args[0], "https://www.youtube.com/google"
+        )
+
+    def test_username_after_missing_url_and_handle(self):
+        self.session.get.side_effect = [
+            response(404),
+            response(404),
+            response(text=CHANNEL_PAGE),
+        ]
         self.assertEqual(youtube.resolve_channel_id("google", self.session), CHANNEL)
 
     def test_bare_name_removed_only_when_all_candidates_missing(self):
@@ -205,6 +218,90 @@ class NetworkErrorTest(unittest.TestCase):
         self.assertEqual(report.lines[-1], "Finished updating")
 
 
+def claim(guid, value, **extra):
+    return {"id": guid, "rank": "normal", "mainsnak": p2397(value), **extra}
+
+
+class DuplicateTest(unittest.TestCase):
+    GUID = "Q42$0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e"
+
+    def setUp(self):
+        self.session = mock.Mock()
+        self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.api = mock.Mock()
+
+    def run_with(self, *claims):
+        self.api.get_claims.return_value = list(claims)
+        return Cleaner(self.session, self.api, mock.Mock()).run([row("@name")])
+
+    def assert_no_edit(self):
+        self.api.set_claim_value.assert_not_called()
+        self.api.remove_claim.assert_not_called()
+
+    def test_removed_when_channel_is_present(self):
+        self.run_with(claim(self.GUID, "@name"), claim("Q42$other", CHANNEL))
+        self.api.remove_claim.assert_called_once_with(self.GUID, mock.ANY)
+        self.api.set_claim_value.assert_not_called()
+
+    def test_listed_when_details_would_get_lost(self):
+        for extra in ({"qualifiers": {"P580": [{}]}}, {"references": [{}]}):
+            with self.subTest(extra):
+                report = self.run_with(
+                    claim(self.GUID, "@name", **extra), claim("Q42$other", CHANNEL)
+                )
+                self.assert_no_edit()
+                self.assertIn("Merge by hand", report.lines[0])
+
+    def test_deprecated_statement_does_not_count(self):
+        self.run_with(
+            claim(self.GUID, "@name"),
+            claim("Q42$other", CHANNEL, rank="deprecated"),
+        )
+        self.api.set_claim_value.assert_called_once()
+
+    def test_value_corrected_meanwhile_is_kept(self):
+        # Must not be taken for its own duplicate
+        self.run_with(claim(self.GUID, CHANNEL))
+        self.assert_no_edit()
+
+    def test_statement_removed_meanwhile(self):
+        self.run_with(claim("Q42$other", CHANNEL))
+        self.assert_no_edit()
+
+    def test_read_error(self):
+        self.api.get_claims.side_effect = ApiError("internal", "oops")
+        report = Cleaner(self.session, self.api, mock.Mock()).run([row("@name")])
+        self.assert_no_edit()
+        self.assertIn("Reading", report.lines[0])
+
+
+class ThrottleTest(unittest.TestCase):
+    def test_no_lookups_after_429(self):
+        session, api = mock.Mock(), mock.Mock()
+        session.get.return_value = response(429)
+        report = Cleaner(session, api, mock.Mock()).run(
+            [
+                row("a", entity="Q1"),
+                row("b", entity="Q2"),
+                row("https://youtu.be/dQw4w9WgXcQ", entity="Q3"),
+            ]
+        )
+        session.get.assert_called_once()
+        self.assertIn("throttling", report.lines[1])
+        # Doesn't need a lookup
+        api.remove_claim.assert_called_once()
+
+    def test_pause_before_every_request(self):
+        session = mock.Mock()
+        session.get.return_value = response(404)
+        with (
+            mock.patch.object(youtube, "REQUEST_DELAY", 2),
+            mock.patch("ytcleaner.youtube.time.sleep") as sleep,
+        ):
+            youtube.resolve_channel_id("nobody", session)
+        self.assertEqual(sleep.call_args_list, [mock.call(2)] * 4)
+
+
 class CleanerTest(unittest.TestCase):
     GUID = "Q42$0e2f5ab4-4a1b-8f3c-1d2e-3f4a5b6c7d8e"
 
@@ -216,6 +313,7 @@ class CleanerTest(unittest.TestCase):
 
     def test_update(self):
         self.session.get.return_value = response(text=CHANNEL_PAGE)
+        self.api.get_claims.return_value = [claim(self.GUID, "@iae_break")]
         self.cleaner.run([row("@iae_break")])
         self.api.set_claim_value.assert_called_once_with(self.GUID, CHANNEL, mock.ANY)
         self.tsv.write.assert_called_once_with(

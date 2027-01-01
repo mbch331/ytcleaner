@@ -38,7 +38,11 @@ def new_session() -> requests.Session:
 # (or a transient 5xx) is retried, honouring Retry-After. Timeouts and
 # connection errors are retried as well.
 SPARQL_RETRY_STATUSES = {429, 500, 502, 503, 504}
-SPARQL_RETRY_EXCEPTIONS = (requests.Timeout, requests.ConnectionError)
+SPARQL_RETRY_EXCEPTIONS = (
+    requests.Timeout,
+    requests.ConnectionError,
+    requests.exceptions.ChunkedEncodingError,
+)
 SPARQL_TIMEOUT = 120
 SPARQL_MAX_WAIT = 15 * 60
 SPARQL_MAX_DELAY = 300
@@ -76,19 +80,25 @@ def sparql(session: requests.Session, query: str) -> list[dict]:
                 problem = "connection error"
             retry_after = delay
         else:
-            if resp.status_code not in SPARQL_RETRY_STATUSES:
+            if resp.status_code in SPARQL_RETRY_STATUSES:
+                problem = f"HTTP {resp.status_code}"
+                retry_after = _retry_after(resp, delay)
+            else:
                 resp.raise_for_status()
-                return resp.json()["results"]["bindings"]
-            problem = f"HTTP {resp.status_code}"
-            retry_after = _retry_after(resp, delay)
+                try:
+                    return resp.json()["results"]["bindings"]
+                except requests.JSONDecodeError:
+                    # WDQS cuts off the JSON when the query times out halfway
+                    problem = "incomplete response"
+                    retry_after = delay
 
         elapsed = time.monotonic() - start
-        if elapsed >= SPARQL_MAX_WAIT:
+        if elapsed >= SPARQL_MAX_WAIT or retry_after > SPARQL_MAX_WAIT:
             raise ServiceUnavailable(
                 f"Wikidata Query Service unavailable: {problem} "
                 f"({attempts} attempts in {elapsed / 60:.0f} minutes)"
             )
-        delay = min(max(delay, retry_after), SPARQL_MAX_DELAY)
+        delay = max(delay, retry_after)
         log.warning("SPARQL %s, retrying in %ds", problem, delay)
         time.sleep(delay)
         delay = min(delay * 2, SPARQL_MAX_DELAY)
@@ -104,7 +114,7 @@ def statement_guid(statement_uri: str) -> str:
 
 
 class WikidataApi:
-    # Wikidata lag often lasts minutes; the job runs twice a day, so waiting is fine
+    # Wikidata lag often lasts minutes; the job runs every 3 hours, so waiting is fine
     MAX_LAG_WAIT = 15 * 60
     MAX_LAG_DELAY = 120
 
@@ -213,6 +223,12 @@ class WikidataApi:
             if statements:
                 return statements[0]
         return None
+
+    def get_claims(self, entity_id: str, prop: str) -> list[dict]:
+        data = self._request(
+            "GET", {"action": "wbgetclaims", "entity": entity_id, "property": prop}
+        )
+        return (data.get("claims") or {}).get(prop, [])
 
     def set_qualifier(
         self, guid: str, snak_hash: str, prop: str, value: str, summary: str

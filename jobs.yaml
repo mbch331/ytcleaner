@@ -1,6 +1,6 @@
 # Load with: toolforge jobs load jobs.yaml
-# The schedule is in UTC; --only-at-hours makes it run at 00:00 and 12:00
-# Europe/Amsterdam in both summer and winter time.
+# The schedule is in UTC; --only-at-hours makes it run every 3 hours
+# from 00:00 Europe/Amsterdam in both summer and winter time.
 - name: ytcleaner
   command: ./run.sh --only-at-hours 0,3,6,9,12,15,18,21
   image: python3.13

@@ -7,7 +7,12 @@ looks up the channel on YouTube and then fixes or removes the value. This
 works for main values, qualifiers and references. An unfixable value is
 removed from a reference; a reference that becomes empty is removed.
 Values that can't be checked (YouTube errors) are left alone and listed in
-the result mail.
+the result mail. A wrong value is removed when the item already has the right
+channel id; if it has qualifiers or references it is only listed. Links to
+videos, shorts, live streams and playlists are removed without a lookup.
+
+Every completed run sends a result mail, also when nothing changed, so it shows
+that the bot ran.
 
 Only dependency: `requests`.
 
@@ -41,7 +46,7 @@ The repository is checked out as the tool's home directory.
     # (re)build the virtualenv in the same image as the job
     toolforge jobs run bootstrap-venv --command "./bootstrap_venv.sh" --image python3.13 --wait
 
-    # scheduled job (00:00 and 12:00 Europe/Amsterdam)
+    # scheduled job (every 3 hours from 00:00, Europe/Amsterdam)
     toolforge jobs load jobs.yaml
 
 Corrections are logged to `data/ytcleaner.tsv` (override the directory with

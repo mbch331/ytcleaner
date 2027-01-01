@@ -11,13 +11,22 @@ import requests
 
 from . import config
 from .wikidata import ApiError, WikidataApi, statement_guid
-from .youtube import CHANNEL_ID_RE, ChannelLookupError, resolve_channel_id
+from .youtube import (
+    CHANNEL_ID_RE,
+    ChannelLookupError,
+    YouTubeThrottled,
+    resolve_channel_id,
+    resolve_without_lookup,
+)
 
 log = logging.getLogger(__name__)
 
 PROP_LINK = f"[[Property:{config.PROPERTY}|{config.PROPERTY}]]"
 SUMMARY_UPDATE = f"Fixing invalid value for {PROP_LINK}"
 SUMMARY_REMOVE = f"Removing unfixable value from {PROP_LINK}"
+SUMMARY_REMOVE_DUPLICATE = (
+    f"Removing invalid value from {PROP_LINK}, the correct value is already present"
+)
 SUMMARY_UPDATE_QUALIFIER = f"Fixing invalid {PROP_LINK} qualifier"
 SUMMARY_REMOVE_QUALIFIER = f"Removing unfixable {PROP_LINK} qualifier"
 SUMMARY_UPDATE_REFERENCE = f"Fixing invalid {PROP_LINK} in reference"
@@ -85,6 +94,17 @@ def clean_snak(snak: dict) -> dict:
     return {k: v for k, v in snak.items() if k in ("snaktype", "property", "datavalue")}
 
 
+def find_statement(statements: list[dict], guid: str) -> dict | None:
+    return next((s for s in statements if s["id"].lower() == guid.lower()), None)
+
+
+def has_channel(statements: list[dict], channel_id: str) -> bool:
+    return any(
+        s.get("rank") != "deprecated" and snak_value(s["mainsnak"]) == channel_id
+        for s in statements
+    )
+
+
 class Cleaner:
     def __init__(
         self,
@@ -101,6 +121,7 @@ class Cleaner:
         self._seen: set[tuple[str, str]] = set()
         self._removed: set[str] = set()
         self._resolved: dict[str, str | None] = {}
+        self._throttled = False
 
     def run(self, rows: list[dict]) -> Report:
         if not rows:
@@ -134,9 +155,16 @@ class Cleaner:
         if value is None:
             return ""
         if value not in self._resolved:
+            if self._throttled and resolve_without_lookup(value) is None:
+                self.report.add(
+                    f"Skipped {entity_link(entity_id)}: not looked up, "
+                    "YouTube is throttling."
+                )
+                return None
             try:
                 self._resolved[value] = resolve_channel_id(value, self.session)
             except ChannelLookupError as e:
+                self._throttled = isinstance(e, YouTubeThrottled)
                 self.report.add(
                     f"Skipped {entity_link(entity_id)}: YouTube lookup failed "
                     f"({html.escape(str(e))})."
@@ -163,6 +191,27 @@ class Cleaner:
         channel_id = self._resolve(entity_id, old if yt["type"] == "literal" else None)
         if channel_id is None or channel_id == old:
             return
+        summary = SUMMARY_REMOVE
+        if channel_id:
+            try:
+                statements = self.api.get_claims(entity_id, config.PROPERTY)
+            except ApiError as e:
+                self._report_read_error(entity_id, e)
+                return
+            statement = find_statement(statements, guid)
+            if statement is None or snak_value(statement["mainsnak"]) != old:
+                log.info("%s was changed since the query data, skipped", guid)
+                return
+            if has_channel(statements, channel_id):
+                # Removing it would lose the qualifiers and references
+                if statement.get("qualifiers") or statement.get("references"):
+                    self.report.add(
+                        f"Skipped {entity_link(entity_id)}: '{html.escape(old)}' is "
+                        f"{channel_id}, which is already present, but has qualifiers "
+                        "or references. Merge by hand."
+                    )
+                    return
+                channel_id, summary = "", SUMMARY_REMOVE_DUPLICATE
         if channel_id:
             ok = self._edit(
                 entity_id,
@@ -177,10 +226,15 @@ class Cleaner:
                 old,
                 "",
                 "Removing",
-                lambda: (self.api.remove_claim(guid, SUMMARY_REMOVE)),
+                lambda: (self.api.remove_claim(guid, summary)),
             )
             if ok:
                 self._removed.add(guid)
+
+    def _report_read_error(self, entity_id: str, e: ApiError) -> None:
+        self.report.add(
+            f"Reading {entity_link(entity_id)} failed: '{html.escape(str(e))}'."
+        )
 
     def process_non_main_snak(self, row: dict) -> None:
         parsed = self._parse_row(row)
@@ -192,9 +246,7 @@ class Cleaner:
         try:
             statement = self.api.get_claim(guid)
         except ApiError as e:
-            self.report.add(
-                f"Reading {entity_link(entity_id)} failed: '{html.escape(str(e))}'."
-            )
+            self._report_read_error(entity_id, e)
             return
         if statement is None:
             return
