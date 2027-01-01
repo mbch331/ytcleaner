@@ -1,6 +1,8 @@
 import unittest
 from unittest import mock
 
+import requests
+
 from ytcleaner import youtube
 from ytcleaner.check_removals import Removal, read_removals
 from ytcleaner.cleaner import Cleaner
@@ -161,6 +163,46 @@ class MaxlagTest(unittest.TestCase):
         self.assertGreaterEqual(
             sum(c.args[0] for c in sleep.call_args_list), WikidataApi.MAX_LAG_WAIT
         )
+
+
+class NetworkErrorTest(unittest.TestCase):
+    """A network error skips one item, not the rest of the run."""
+
+    def setUp(self):
+        self.session = mock.Mock()
+        self.api = WikidataApi(self.session)
+        self.api._csrf = "token"
+
+    def test_errors_become_api_errors(self):
+        unavailable = requests.Response()
+        unavailable.status_code = 503
+        not_json = requests.Response()
+        not_json.status_code = 200
+        not_json._content = b"<html>"
+        for result in (requests.ReadTimeout("slow"), unavailable, not_json):
+            with self.subTest(result):
+                self.session.get.side_effect = [result]
+                with self.assertRaises(ApiError) as cm:
+                    self.api._request("GET", {})
+                self.assertEqual(cm.exception.code, "network-error")
+
+    def test_run_continues(self):
+        self.session.post.side_effect = [
+            api_response({}),
+            requests.ReadTimeout("slow"),
+            api_response({}),
+        ]
+        self.session.get.return_value = response(404)
+        tsv = mock.Mock()
+        report = Cleaner(self.session, self.api, tsv).run(
+            [row("a", entity="Q1"), row("b", entity="Q2"), row("c", entity="Q3")]
+        )
+        self.assertEqual(
+            [c.args[3] for c in tsv.write.call_args_list],
+            ["Succeeded", "network-error: ReadTimeout: slow", "Succeeded"],
+        )
+        self.assertIn("failed", report.lines[1])
+        self.assertEqual(report.lines[-1], "Finished updating")
 
 
 class CleanerTest(unittest.TestCase):

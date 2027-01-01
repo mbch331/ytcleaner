@@ -96,6 +96,34 @@ class YoutubeUrlTest(unittest.TestCase):
             with self.subTest(value):
                 self.assertEqual(youtube.page_urls(value), [value])
 
+    def test_query_after_name_is_dropped(self):
+        # Share links: the ? used to be encoded, which gave a 404 and a removal
+        for value, url in (
+            ("@name?si=abc123", "https://www.youtube.com/@name"),
+            ("/user/foo?sub_confirmation=1", "https://www.youtube.com/user/foo"),
+            ("foo?si=abc&x=1", "https://www.youtube.com/@foo"),
+        ):
+            with self.subTest(value):
+                self.assertEqual(youtube.page_urls(value)[0], url)
+
+    def test_other_question_mark_is_part_of_the_name(self):
+        # "Who" could be someone else's channel
+        self.assertEqual(
+            youtube.page_urls("Who? Me")[0], "https://www.youtube.com/@Who%3F+Me"
+        )
+        self.assertEqual(
+            youtube.page_urls("?v=abc")[0], "https://www.youtube.com/@%3Fv%3Dabc"
+        )
+
+    def test_percent_encoded_name_is_not_encoded_twice(self):
+        url = "https://www.youtube.com/@%E3%83%86%E3%82%B9%E3%83%88"
+        for value in ("@%E3%83%86%E3%82%B9%E3%83%88", "@テスト"):
+            with self.subTest(value):
+                self.assertEqual(youtube.page_urls(value), [url])
+        self.assertEqual(
+            youtube.page_urls("100%")[0], "https://www.youtube.com/@100%25"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
