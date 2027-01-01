@@ -2,7 +2,7 @@
 
 import re
 from html.parser import HTMLParser
-from urllib.parse import quote_plus, urlsplit
+from urllib.parse import quote_plus, unquote, urlsplit
 
 import requests
 
@@ -15,6 +15,8 @@ YOUTUBE_URL_RE = re.compile(
 VIDEO_RE = re.compile(
     r"watch\?|playlist\?|\byoutu\.be/[-_a-z0-9]{11}(?![-_a-z0-9])", re.IGNORECASE
 )
+# Query of a share link like "@name?si=abc", but not a name like "Who? Me"
+QUERY_RE = re.compile(r"(?<=.)\?\w+=.*")
 # First part of a YouTube path that is never a channel name
 PATH_PREFIXES = {"c", "channel", "embed", "live", "playlist", "shorts", "user", "watch"}
 
@@ -68,7 +70,8 @@ def page_urls(value: str) -> list[str]:
             return [url]
         # youtube.com/name can be a 404 while youtube.com/@name exists
         return [url] + [base + p for p in (f"@{name}", f"user/{name}", f"c/{name}")]
-    path = quote_plus(value.lstrip("/"), safe="/@")
+    name = QUERY_RE.sub("", value.lstrip("/"))
+    path = quote_plus(unquote(name), safe="/@")
     if "/" in path or path.startswith("@"):
         return [base + path]
     # A bare name can be a handle without @, a legacy custom URL or a username

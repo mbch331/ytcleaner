@@ -118,12 +118,16 @@ class WikidataApi:
         waited = 0
         delay = 5
         while True:
-            if method == "GET":
-                resp = self.session.get(self.url, params=params, timeout=60)
-            else:
-                resp = self.session.post(self.url, data=params, timeout=60)
-            resp.raise_for_status()
-            data = resp.json()
+            try:
+                if method == "GET":
+                    resp = self.session.get(self.url, params=params, timeout=60)
+                else:
+                    resp = self.session.post(self.url, data=params, timeout=60)
+                resp.raise_for_status()
+                data = resp.json()
+            except requests.RequestException as e:
+                # Fails this item only; the next run tries it again
+                raise ApiError("network-error", f"{type(e).__name__}: {e}") from e
             error = data.get("error")
             if not error:
                 return data
