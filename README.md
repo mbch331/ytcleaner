@@ -28,7 +28,7 @@ A real run needs a bot password (Special:BotPasswords):
     venv/bin/pre-commit install    # ruff, black, mypy, pytest
     venv/bin/pre-commit run --all-files
 
-Bitbucket Pipelines runs the same checks on every push.
+GitHub Actions runs the same checks on every push.
 
 ## Toolforge
 
