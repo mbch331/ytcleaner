@@ -65,7 +65,7 @@ def read_removals(
 
 
 def latest(removals: Iterable[Removal]) -> list[Removal]:
-    """One removal per item and value; failed ones were retried every run."""
+    """One per item and value; stale SPARQL results caused repeated removals."""
     return list({(r.entity_id, r.value): r for r in removals}.values())
 
 
