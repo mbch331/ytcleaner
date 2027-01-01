@@ -54,6 +54,48 @@ class YoutubeUrlTest(unittest.TestCase):
             ["https://www.youtube.com/notyoutube.com/@name"],
         )
 
+    def test_url_with_bare_name_candidates(self):
+        for value in (
+            "https://www.youtube.com/nuriaanyo",
+            "youtube.com/nuriaanyo/",
+            "https://www.youtube.com/nuriaanyo?sub_confirmation=1",
+        ):
+            with self.subTest(value):
+                self.assertEqual(
+                    youtube.page_urls(value)[1:],
+                    [
+                        "https://www.youtube.com/@nuriaanyo",
+                        "https://www.youtube.com/user/nuriaanyo",
+                        "https://www.youtube.com/c/nuriaanyo",
+                    ],
+                )
+
+    def test_url_with_bare_name_is_fixed(self):
+        self.session.get.side_effect = [response(404), response(text=CHANNEL_PAGE)]
+        self.assertEqual(
+            youtube.resolve_channel_id("youtube.com/nuriaanyo", self.session), CHANNEL
+        )
+
+    def test_existing_page_is_not_taken_for_a_name(self):
+        # youtube.com/premium is a YouTube page, not the channel @premium
+        self.session.get.side_effect = [
+            response(text="<html></html>"),
+            response(text=CHANNEL_PAGE),
+        ]
+        self.assertIsNone(
+            youtube.resolve_channel_id("https://www.youtube.com/premium", self.session)
+        )
+
+    def test_url_without_name_has_no_other_candidates(self):
+        for value in (
+            "https://www.youtube.com/",
+            "https://www.youtube.com/channel/",
+            "https://www.youtube.com/user",
+            "https://youtu.be/name",
+        ):
+            with self.subTest(value):
+                self.assertEqual(youtube.page_urls(value), [value])
+
 
 if __name__ == "__main__":
     unittest.main()
