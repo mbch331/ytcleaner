@@ -114,7 +114,8 @@ def statement_guid(statement_uri: str) -> str:
 
 
 class WikidataApi:
-    # Wikidata lag often lasts minutes; the job runs every 3 hours, so waiting is fine
+    # Wikidata lag often lasts minutes; the job runs every 3 hours, so waiting is fine.
+    # Cleaner stops editing after the first edit that waited this long
     MAX_LAG_WAIT = 15 * 60
     MAX_LAG_DELAY = 120
 

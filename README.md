@@ -11,6 +11,9 @@ the result mail. A wrong value is removed when the item already has the right
 channel id; if it has qualifiers or references it is only listed. Links to
 videos, shorts, live streams and playlists are removed without a lookup.
 
+When Wikidata stays lagged for 15 minutes, the bot stops editing until the next
+run.
+
 Every completed run sends a result mail, also when nothing changed, so it shows
 that the bot ran.
 

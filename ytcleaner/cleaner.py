@@ -122,6 +122,7 @@ class Cleaner:
         self._removed: set[str] = set()
         self._resolved: dict[str, str | None] = {}
         self._throttled = False
+        self._lagged = False
 
     def run(self, rows: list[dict]) -> Report:
         if not rows:
@@ -130,12 +131,22 @@ class Cleaner:
         # Main snaks first: qualifiers and references of a removed
         # statement don't need fixing anymore
         for row in rows:
+            if self._lagged:
+                break
             if row.get("snak", {}).get("value") == "mainsnak":
                 self.process_main_snak(row)
         for row in rows:
+            if self._lagged:
+                break
             if row.get("snak", {}).get("value") in ("qualifier", "reference"):
                 self.process_non_main_snak(row)
-        self.report.add("Finished updating")
+        if self._lagged:
+            self.report.add(
+                "Stopped: Wikidata is lagged too much. "
+                "Anything left is handled in the next run."
+            )
+        else:
+            self.report.add("Finished updating")
         return self.report
 
     def _parse_row(self, row: dict) -> tuple[str, str] | None:
@@ -359,6 +370,8 @@ class Cleaner:
         action: str,
         call: Callable[[], object],
     ) -> bool:
+        if self._lagged:
+            return False  # Another edit would wait for the full time again
         link = entity_link(entity_id)
         if self.dry_run:
             self.report.add(
@@ -368,6 +381,7 @@ class Cleaner:
         try:
             call()
         except ApiError as e:
+            self._lagged = e.code == "maxlag"
             self._log_tsv(entity_id, old, new, str(e))
             self.report.add(f"{action} {link} failed: '{html.escape(str(e))}'.")
             return False

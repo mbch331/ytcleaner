@@ -275,6 +275,46 @@ class DuplicateTest(unittest.TestCase):
         self.assertIn("Reading", report.lines[0])
 
 
+class LaggedTest(unittest.TestCase):
+    """After one maxlag timeout the rest waits for the next run."""
+
+    def setUp(self):
+        self.session = mock.Mock()
+        self.session.get.return_value = response(404)
+        self.api = mock.Mock()
+
+    def run_rows(self, *rows):
+        return Cleaner(self.session, self.api, mock.Mock()).run(list(rows)).lines
+
+    def test_run_stops(self):
+        self.api.remove_claim.side_effect = ApiError("maxlag", "lagged")
+        lines = self.run_rows(
+            row("a", entity="Q1"),
+            row("b", entity="Q2"),
+            row("c", entity="Q3", snak="qualifier"),
+        )
+        self.api.remove_claim.assert_called_once()
+        self.api.get_claim.assert_not_called()
+        self.assertEqual(len(lines), 2)
+        self.assertIn("failed", lines[0])
+        self.assertIn("next run", lines[1])
+
+    def test_other_references_of_the_statement_are_not_tried(self):
+        self.api.remove_reference.side_effect = ApiError("maxlag", "lagged")
+        self.api.get_claim.return_value = {
+            "references": [
+                {"hash": h, "snaks": {"P2397": [p2397("nobody")]}} for h in "ab"
+            ]
+        }
+        self.run_rows(row("nobody", snak="reference"))
+        self.api.remove_reference.assert_called_once()
+
+    def test_other_errors_do_not_stop_the_run(self):
+        self.api.remove_claim.side_effect = ApiError("no-such-claim", "gone")
+        self.run_rows(row("a", entity="Q1"), row("b", entity="Q2"))
+        self.assertEqual(self.api.remove_claim.call_count, 2)
+
+
 class ThrottleTest(unittest.TestCase):
     def test_no_lookups_after_429(self):
         session, api = mock.Mock(), mock.Mock()
